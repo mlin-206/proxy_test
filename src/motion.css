@@ -1,34 +1,606 @@
 /* Aperture and title sequence */
-body:has(.loading){overflow:hidden}
-.intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at center,#07292d,#020d10 72%)}
-.intro canvas{position:absolute;width:100%;height:100%;inset:0}
-.intro button{position:absolute;right:var(--edge);bottom:5%;display:flex;align-items:center;gap:12px;padding:14px 0}
-.intro button svg{color:var(--accent)}
-.seal{width:min(30vw,23vh);position:relative;display:grid;place-items:center;gap:min(4vw,3vh)}
-.emblem{position:relative;width:31%;aspect-ratio:40/59;filter:drop-shadow(0 0 15px #ff792d5e)}
-.emblem img{position:absolute;inset:0;width:100%;animation:lock 1.25s var(--ease) both}
-.emblem img:nth-child(1){clip-path:inset(0 0 61%);--rise:-170%;--turn:88deg}
-.emblem img:nth-child(2){clip-path:inset(40% 0 24%);--rise:-15%;--turn:-180deg;animation-delay:.08s}
-.emblem img:nth-child(3){clip-path:polygon(0 71%,43% 78%,100% 78%,100% 100%,0 100%);--rise:150%;--turn:106deg;animation-delay:.14s}
-.seal .wordmark{animation:inscribe 1.1s .35s var(--ease) both}
-.loading .hero *{animation-play-state:paused!important}
-.opening .intro{pointer-events:none;animation:burst .85s cubic-bezier(.6,0,.28,1) forwards}
-.opening .intro :is(.seal,button){transition:opacity .23s;opacity:0}
-.opening header{animation:reveal .75s .35s backwards}
-@keyframes lock{from{opacity:0;transform:translateY(var(--rise)) rotate(var(--turn)) scale(.1)}}
-@keyframes inscribe{from{clip-path:inset(0 50%);transform:scaleX(.2)}to{clip-path:inset(0)}}
-@keyframes burst{0%{transform:scale(1)}40%{opacity:1}to{transform:scale(4) rotate(20deg);opacity:0}}
+body:has(.loading) {
+  overflow: hidden;
+}
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #07292d, #020d10 72%);
+}
+.intro canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.intro button {
+  position: absolute;
+  right: var(--edge);
+  bottom: 5%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+}
+.intro button svg {
+  color: var(--accent);
+}
+.seal {
+  width: min(30vw, 23vh);
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: min(4vw, 3vh);
+}
+.emblem {
+  position: relative;
+  width: 31%;
+  aspect-ratio: 40/59;
+  filter: drop-shadow(0 0 15px #ff792d5e);
+}
+.emblem img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  animation: lock 1.25s var(--ease) both;
+}
+.emblem img:nth-child(1) {
+  clip-path: inset(0 0 61%);
+  --rise: -170%;
+  --turn: 88deg;
+}
+.emblem img:nth-child(2) {
+  clip-path: inset(40% 0 24%);
+  --rise: -15%;
+  --turn: -180deg;
+  animation-delay: 0.08s;
+}
+.emblem img:nth-child(3) {
+  clip-path: polygon(0 71%, 43% 78%, 100% 78%, 100% 100%, 0 100%);
+  --rise: 150%;
+  --turn: 106deg;
+  animation-delay: 0.14s;
+}
+.seal .wordmark {
+  animation: inscribe 1.1s 0.35s var(--ease) both;
+}
+.loading .hero * {
+  animation-play-state: paused !important;
+}
+.opening .intro {
+  pointer-events: none;
+  animation: burst 0.85s cubic-bezier(0.6, 0, 0.28, 1) forwards;
+}
+.opening .intro :is(.seal, button) {
+  transition: opacity 0.23s;
+  opacity: 0;
+}
+.opening header {
+  animation: reveal 0.75s 0.35s backwards;
+}
+@keyframes lock {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise)) rotate(var(--turn)) scale(0.1);
+  }
+}
+@keyframes inscribe {
+  from {
+    clip-path: inset(0 50%);
+    transform: scaleX(0.2);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes burst {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(4) rotate(20deg);
+    opacity: 0;
+  }
+}
 /* One sky behind the entire festival */
-.atmosphere{position:fixed;inset:0;pointer-events:none;overflow:hidden;background:#041719}
-.atmosphere:before{position:absolute;content:'';inset:0;background:url(/nebula.webp) center/cover;opacity:.38}
-.atmosphere canvas{position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(ellipse 62% 73% at var(--light-x,85%) var(--light-y,30%),#0d61614f,transparent),radial-gradient(ellipse 38% 67% at calc(100% - var(--light-x,85%)) calc(100% - var(--light-y,30%)),#df5d1b29,transparent)}
-main{position:relative}
-.hero{mask-image:linear-gradient(black 81%,#000e 91%,transparent)}
-.coordinates{font-size:10px;letter-spacing:.12em;opacity:.8}
-footer button{display:flex;gap:10px;align-items:center;text-transform:inherit;padding:12px 0}
-footer button:hover{color:var(--accent)}
-@media(max-width:640px){
-  .coordinates{max-width:10ch;line-height:1.8}
-  footer .micro{flex-wrap:wrap;row-gap:12px}
-  footer button{order:3}
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #041719;
+}
+.atmosphere:before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background: url(/nebula.webp) center/cover;
+  opacity: 0.38;
+}
+.atmosphere canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 62% 73% at var(--light-x, 85%) var(--light-y, 30%), #0d61614f, transparent),
+    radial-gradient(
+      ellipse 38% 67% at calc(100% - var(--light-x, 85%)) calc(100% - var(--light-y, 30%)),
+      #df5d1b29,
+      transparent
+    );
+}
+main {
+  position: relative;
+}
+.hero {
+  mask-image: linear-gradient(black 81%, #000e 91%, transparent);
+}
+.coordinates {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  opacity: 0.8;
+}
+footer button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-transform: inherit;
+  padding: 12px 0;
+}
+footer button:hover {
+  color: var(--accent);
+}
+@media (max-width: 640px) {
+  .coordinates span {
+    display: block;
+  }
+  .coordinates {
+    line-height: 1.8;
+  }
+  footer .micro {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+  footer button {
+    order: 3;
+  }
+}
+
+/* Nested Penrose beams */
+.impossible {
+  perspective: 1200px;
+}
+.impossible svg {
+  width: 95%;
+  overflow: visible;
+  transition: transform 1.25s var(--ease);
+}
+.impossible[aria-pressed='true'] svg {
+  transform: rotateY(180deg) rotateZ(120deg);
+}
+.impossible .micro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.impossible:hover .micro,
+.impossible[aria-pressed='true'] .micro {
+  color: var(--accent);
+}
+.beam-glint {
+  stroke-dasharray: 50 790;
+}
+.entered .beam {
+  animation: interlock 1.6s var(--ease) backwards;
+}
+.entered .beam-glint {
+  animation: glint 4s linear infinite;
+}
+.entered .inset-loop {
+  animation: recurse 10s cubic-bezier(0.78, 0, 0.22, 1) infinite;
+}
+@keyframes interlock {
+  from {
+    opacity: 0;
+    transform: translate(-70px, -130px) rotate(78deg);
+  }
+}
+@keyframes glint {
+  to {
+    stroke-dashoffset: -840;
+  }
+}
+@keyframes recurse {
+  0%,
+  24% {
+    rotate: 0deg;
+  }
+  75%,
+  100% {
+    rotate: 120deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .event-card {
+    position: relative;
+    isolation: isolate;
+    --mx: 0;
+    --my: 0;
+  }
+  .event-card:hover {
+    transform: translateY(-6px) rotateY(calc(var(--mx) * -15deg)) rotateX(calc(var(--my) * 15deg));
+  }
+  .event-card:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.4s;
+    background: radial-gradient(
+      circle at calc(50% + var(--mx) * 100%) calc(50% + var(--my) * 100%),
+      #9afffa21,
+      transparent 60%
+    );
+  }
+  .event-card:hover:before {
+    opacity: 1;
+  }
+  .event-card:hover .artwork {
+    transform: translate(calc(var(--mx) * 25px), calc(var(--my) * 25px)) scale(1.08)
+      rotate(calc(18deg * var(--mx)));
+  }
+  .artwork g > * {
+    transition:
+      rotate 1.5s var(--ease),
+      scale 1.3s var(--ease);
+  }
+  .event-card:is(:hover, :focus-visible) .artwork g > :nth-child(odd) {
+    rotate: calc(35deg + 120deg * var(--mx));
+    scale: calc(0.96 + var(--my) * 0.28);
+  }
+  .event-card:is(:hover, :focus-visible) .artwork g > :nth-child(even) {
+    rotate: calc(-25deg - 70deg * var(--my));
+  }
+  .event-visual .artwork g > :nth-child(odd) {
+    animation: moire 8s ease-in-out infinite;
+  }
+  @keyframes moire {
+    50% {
+      rotate: 54deg;
+      scale: 0.8;
+    }
+  }
+}
+.impossible .micro {
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey {
+    height: 143svh;
+    margin-bottom: -27svh;
+    min-height: calc(620px + 43svh);
+  }
+  .hero {
+    position: sticky;
+    top: 0;
+    --travel: 0;
+    --opacity: 1;
+    opacity: var(--opacity);
+  }
+  .hero-copy {
+    opacity: calc(1 - var(--travel) * 3.4);
+    scale: calc(1 + var(--travel) * 0.38);
+    transform-origin: 0 0;
+  }
+  .hero h1 .wordmark {
+    overflow: visible;
+  }
+  .hero h1 path {
+    translate: calc(var(--direction, 0) * var(--travel) * 110%)
+      calc(var(--direction, 0) * var(--travel) * -65%);
+    rotate: calc(var(--travel) * var(--direction, 0) * 20deg);
+  }
+  .hero h1 path:nth-child(1) {
+    --direction: -2;
+  }
+  .hero h1 path:nth-child(2) {
+    --direction: -1;
+  }
+  .hero h1 path:nth-child(4) {
+    --direction: 1;
+  }
+  .hero h1 path:nth-child(5) {
+    --direction: 2;
+  }
+  .hero-controls {
+    opacity: calc(1 - var(--travel) * 6);
+  }
+  .fold {
+    animation: turn-in 1.25s var(--ease) backwards;
+    animation-play-state: paused;
+  }
+  .entered .fold {
+    animation-play-state: running;
+  }
+  @keyframes turn-in {
+    from {
+      transform: perspective(950px) rotateY(70deg) rotateZ(-92deg) scale(0.45);
+      opacity: 0;
+    }
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) and (prefers-reduced-motion: no-preference) {
+  .journey {
+    min-height: calc(360px + 43svh);
+  }
+}
+.lightbox[open] img {
+  animation: frame-in 0.6s var(--ease);
+}
+@keyframes frame-in {
+  from {
+    transform: perspective(1000px) rotateY(16deg) scale(0.85);
+    opacity: 0;
+  }
+}
+
+/* Stagger details as each group reaches the viewport. */
+.title-word {
+  display: inline-block;
+  white-space: nowrap;
+  perspective: 480px;
+}
+.title-word + .title-word {
+  margin-left: 0.26em;
+}
+.title-word > span {
+  display: inline-block;
+  transform-origin: center bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entered .title-word > span {
+    animation: letter-in 0.94s var(--ease) backwards;
+  }
+  .entered .label:before {
+    animation: line-in 0.95s var(--ease) both;
+    transform-origin: left;
+  }
+  .partners.entered img,
+  .cards.entered > .event-card,
+  .contact-grid.entered > *,
+  footer.entered .wordmark path,
+  .filmstrip.entered button {
+    animation: rise 0.78s var(--ease) backwards;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  :is(.partners, .cards, .contact-grid, .filmstrip).entered > :nth-child(2),
+  footer.entered path:nth-child(2) {
+    animation-delay: 0.09s;
+  }
+  :is(.partners, .cards, .filmstrip).entered > :nth-child(3),
+  footer.entered path:nth-child(3) {
+    animation-delay: 0.18s;
+  }
+  :is(.partners, .cards, .filmstrip).entered > :nth-child(4),
+  footer.entered path:nth-child(4) {
+    animation-delay: 0.27s;
+  }
+  :is(.cards, .filmstrip).entered > :nth-child(5),
+  footer.entered path:nth-child(5) {
+    animation-delay: 0.36s;
+  }
+  :is(.cards, .filmstrip).entered > :nth-child(n + 6) {
+    animation-delay: 0.42s;
+  }
+  .contact-end i {
+    animation: flip-star 6s cubic-bezier(0.82, 0, 0.23, 1) infinite;
+  }
+  @keyframes flip-star {
+    50% {
+      rotate: 225deg;
+      scale: 0.72;
+    }
+    100% {
+      rotate: 450deg;
+    }
+  }
+  @keyframes letter-in {
+    from {
+      transform: translateY(50%) rotateX(-100deg) rotateY(45deg);
+      opacity: 0;
+    }
+  }
+  @keyframes line-in {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: perspective(900px) translateY(43px) rotateX(24deg) scale(0.94);
+      clip-path: inset(0 0 88% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+
+/* Projected statistics wall */
+.about-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.about-layout h2 {
+  width: 36%;
+  text-align: center;
+  font: 270 clamp(44px, 4vw, 80px)/1.4 Unbounded;
+  letter-spacing: 0.04em;
+}
+.about-layout h2 .wordmark {
+  margin-top: 12px;
+}
+.perspective {
+  width: 57%;
+  position: relative;
+}
+.perspective svg {
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 4px #9eebec48);
+}
+.perspective dl {
+  pointer-events: none;
+}
+.perspective dl div {
+  position: absolute;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  translate: -50% -50%;
+  font: 300 clamp(10px, 1.03vw, 19px)/1.4 Unbounded;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.perspective dd {
+  font-size: 1.4em;
+  color: #ffad72;
+  font-weight: 400;
+}
+.perspective dl div:nth-child(1) {
+  left: 48%;
+  top: 81%;
+}
+.perspective dl div:nth-child(2) {
+  left: 80%;
+  top: 52%;
+}
+.perspective dl div:nth-child(3) {
+  left: 18%;
+  top: 52%;
+}
+.perspective dl div:nth-child(4) {
+  left: 48%;
+  top: 51%;
+  width: 27%;
+}
+.perspective dl div:nth-child(5) {
+  left: 48%;
+  top: 23%;
+  width: 46%;
+}
+.entered .perspective :is(line, polygon) {
+  stroke-dasharray: 1;
+  animation: construct 1.8s var(--ease) backwards;
+}
+.entered .perspective line {
+  animation-delay: 0.22s;
+}
+.entered .perspective dl div {
+  animation: reveal 0.95s var(--ease) backwards;
+}
+@keyframes construct {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+}
+#about p {
+  max-width: 88ch;
+  font: 400 clamp(16px, 1.46vw, 25px)/1.72 Space;
+  color: #dae6e6;
+  margin-top: 3vw;
+}
+.about-code {
+  width: 210px;
+  height: 24px;
+  opacity: 0.47;
+  margin-top: 32px;
+  background: repeating-linear-gradient(
+    to right,
+    #aed0cf 0 2px,
+    transparent 2px 4px,
+    #aed0cf 4px 5px,
+    transparent 5px 9px,
+    #aed0cf 9px 13px,
+    transparent 13px 18px
+  );
+}
+@media (max-width: 840px) {
+  .about-layout {
+    flex-direction: column-reverse;
+    gap: 36px;
+  }
+  .about-layout h2 {
+    width: 100%;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    font-size: 6vw;
+  }
+  .about-layout h2 .wordmark {
+    width: 46%;
+    margin-top: 0;
+  }
+  .perspective {
+    width: min(100%, 570px);
+  }
+  .perspective dl div {
+    font-size: clamp(8px, 1.9vw, 14px);
+  }
+  #about p {
+    font-size: 15px;
+    margin-top: 30px;
+  }
+}
+h1 {
+  width: min(52vw, 90svh);
+}
+h1 sup {
+  font-weight: 350;
+  top: -8%;
+  left: 102%;
+}
+.hero-copy .button {
+  box-shadow:
+    0 8px 28px #03131560,
+    inset 0 1px #ffe4bbad;
+  background: linear-gradient(145deg, #ffa34d, #ff7022);
+}
+@media (max-width: 980px) {
+  h1 {
+    width: 67vw;
+  }
+}
+@media (max-width: 640px) {
+  .hero-copy .button {
+    top: calc(100% + 55px);
+  }
+  .hero-copy h1 {
+    width: 76vw;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .hero-copy .button {
+    top: calc(100% + 18px);
+  }
 }

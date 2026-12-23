@@ -1,6 +1,8 @@
+import { Heading } from './Heading'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
 import { mailto, site, number, type FestivalEvent } from '../content'
+import { Impossible } from './Impossible'
 import { Artwork } from './Artwork'
 
 function Details({ event, close }: { event: FestivalEvent; close: () => void }) {
@@ -70,6 +72,12 @@ function Cards({ events }: { events: FestivalEvent[] }) {
             key={event.title}
             className="event-card"
             aria-haspopup="dialog"
+            onPointerMove={(e) => {
+              const el = e.currentTarget
+              const box = el.getBoundingClientRect()
+              el.style.setProperty('--mx', String((e.clientX - box.left) / box.width - 0.5))
+              el.style.setProperty('--my', String((e.clientY - box.top) / box.height - 0.5))
+            }}
             onClick={() => setSelected(event)}
           >
             <span className="micro">
@@ -98,7 +106,7 @@ export function Events() {
   return (
     <section id="events" className="block reveal">
       <div className="section-head">
-        <h2>Events</h2>
+        <Heading>Events</Heading>
         <div className="filters" role="group" aria-label="Filter events">
           {options.map((category) => (
             <button
@@ -121,30 +129,20 @@ export function PreEvents() {
     <section id="pre-events" className="block reveal">
       {site.preEvents.length ? (
         <>
-          <h2>Pre-events</h2>
+          <Heading>Pre-events</Heading>
           <Cards events={site.preEvents} />
         </>
       ) : (
         <div className="split">
           <div>
             <span className="micro label">Coming soon</span>
-            <h2>Pre-events</h2>
+            <Heading>Pre-events</Heading>
             <p>{site.preEventMessage}</p>
             <a className="button outline" href={site.contact.instagram} target="_blank" rel="noreferrer">
               Follow on Instagram <ArrowUpRight size={18} />
             </a>
           </div>
-          <div className="echo" aria-hidden="true">
-            {Array.from({ length: 13 }, (_, i) => (
-              <i
-                key={i}
-                style={{
-                  transform: `rotateX(62deg) translateZ(${(i - 6) * 17}px) scale(${1 - 0.012 * (i - 6) ** 2})`,
-                  animationDelay: i * 0.085 + 's',
-                }}
-              />
-            ))}
-          </div>
+          <Impossible />
         </div>
       )}
     </section>

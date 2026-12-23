@@ -15,6 +15,7 @@ window.PROXY = {
     ['530+', 'Teams'],
     ['375+', 'Colleges'],
     ['₹1 Lakh', 'Prize pool'],
+    ['100K+', 'Social media impressions'],
   ],
 
   // Categories are generated automatically. Leave registrationUrl empty for

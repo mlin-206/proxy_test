@@ -1,40 +1,98 @@
-import { useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Expand, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Expand, Pause, Play, X } from 'lucide-react'
 import { site, number } from '../content'
+import { Heading } from './Heading'
+import './gallery.css'
 
-export function Gallery() {
+const points = [
+  [22, 245],
+  [102, 167],
+  [220, 51],
+  [381, 20],
+  [705, 44],
+  [846, 212],
+  [913, 302],
+  [804, 477],
+  [667, 511],
+  [435, 538],
+  [271, 500],
+  [122, 402],
+]
+function Lattice() {
+  return (
+    <svg
+      className="lattice"
+      viewBox="0 0 940 560"
+      fill="none"
+      aria-hidden="true"
+      preserveAspectRatio="none"
+    >
+      {points.map(([x, y], i) => (
+        <g key={i}>
+          {[1, 2, 3, 5].map((step, j) => {
+            const [u, v] = points[(i + step) % points.length]
+            return (
+              <line
+                key={step}
+                x1={x}
+                y1={y}
+                x2={u}
+                y2={v}
+                stroke={j % 2 ? '#fba164' : '#d5fffe'}
+                strokeOpacity={j === 3 ? 0.23 : 0.49}
+                pathLength={1}
+                style={{ animationDelay: (i % 4) * 0.11 + 's' }}
+              />
+            )
+          })}
+          <circle cx={x} cy={y} r="3" fill="#ffe0b7" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+export function Gallery({ still }: { still: boolean }) {
   const images = site.gallery
   const [index, setIndex] = useState(0)
-  const rail = useRef<HTMLDivElement>(null)
+  const [play, setPlay] = useState(!still)
+  const [visible, setVisible] = useState(false)
+  const track = useRef<HTMLDivElement>(null)
   const modal = useRef<HTMLDialogElement>(null)
-  if (images.length === 0) return null
+  useEffect(() => {
+    if (still) setPlay(false)
+  }, [still])
+  useEffect(() => {
+    if (!track.current) return
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+      threshold: 0.45,
+    })
+    observer.observe(track.current)
+    return () => observer.disconnect()
+  }, [])
   function select(target: number) {
     const i = (target + images.length) % images.length
-    const track = rail.current!
-    const slide = track.children[i] as HTMLElement
-    track.scrollTo({
-      left: slide.offsetLeft,
-      behavior:
-        modal.current?.open || matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'instant'
-          : 'smooth',
-    })
-    if (modal.current?.open) setIndex(i)
+    const el = track.current!
+    const instant = modal.current?.open || still || Math.abs(target - i) > 1
+    el.scrollTo({ left: i * el.clientWidth, behavior: instant ? 'instant' : 'smooth' })
+    if (instant) setIndex(i)
   }
-  function update() {
-    const track = rail.current!
-    const i = Math.round(track.scrollLeft / ((track.children[1] as HTMLElement)?.offsetLeft || 1))
-    setIndex(Math.max(0, Math.min(images.length - 1, i)))
+  useEffect(() => {
+    if (!play || !visible || images.length < 2) return
+    const timer = setTimeout(() => select(index + 1), 5000)
+    return () => clearTimeout(timer)
+  }, [play, visible, index])
+  if (!images.length) return null
+  function manual(target: number) {
+    setPlay(false)
+    select(target)
   }
   const controls = (
-    <div className="switcher">
-      <span aria-live="polite">
-        {number(index)} <b>/</b> {number(images.length - 1)}
-      </span>
-      <button className="circle" aria-label="Previous photo" onClick={() => select(index - 1)}>
+    <div className="gallery-controls">
+      <button className="circle" aria-label="Previous photo" onClick={() => manual(index - 1)}>
         <ArrowLeft />
       </button>
-      <button className="circle" aria-label="Next photo" onClick={() => select(index + 1)}>
+      <button className="circle" aria-label="Next photo" onClick={() => manual(index + 1)}>
         <ArrowRight />
       </button>
     </div>
@@ -44,33 +102,74 @@ export function Gallery() {
       id="glimpses"
       className="block reveal"
       onKeyDown={(e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
           e.preventDefault()
-          select(index + (e.key === 'ArrowRight' ? 1 : -1))
+          manual(index + (e.key === 'ArrowRight' ? 1 : -1))
         }
       }}
     >
-      <div className="section-head">
-        <div>
-          <span className="micro label">Previous editions</span>
-          <h2>Glimpses</h2>
-        </div>
-        {controls}
+      <div className="archive-heading">
+        <span>Moments from previous editions</span>
+        <Heading>Glimpses</Heading>
       </div>
-      <div ref={rail} className="gallery" onScroll={update}>
+      <div className="archive">
+        <Lattice />
+        <div className="photo-index micro">
+          {number(index)} / {number(images.length - 1)}
+        </div>
+        <div
+          className="gallery"
+          ref={track}
+          onPointerDown={() => setPlay(false)}
+          onScroll={(e) => {
+            const el = e.currentTarget
+            setIndex(
+              Math.max(0, Math.min(images.length - 1, Math.round(el.scrollLeft / el.clientWidth))),
+            )
+          }}
+        >
+          {images.map(({ src, caption }, i) => (
+            <button
+              key={src}
+              tabIndex={index === i ? 0 : -1}
+              aria-label={'Enlarge photo — ' + caption}
+              onClick={() => {
+                modal.current?.showModal()
+                manual(i)
+              }}
+            >
+              <img src={src} alt={caption} loading="lazy" draggable={false} />
+              <span className="circle">
+                <Expand />
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="archive-dots" aria-hidden="true">
+          {images.map(({ src }, i) => (
+            <i key={src} className={i === index ? 'current' : ''} />
+          ))}
+        </div>
+        <div className="archive-actions">
+          {controls}
+          <button
+            className="circle"
+            aria-label={play ? 'Pause slideshow' : 'Play slideshow'}
+            onClick={() => setPlay(!play)}
+          >
+            {play ? <Pause /> : <Play />}
+          </button>
+        </div>
+      </div>
+      <div className="filmstrip">
         {images.map(({ src, caption }, i) => (
           <button
             key={src}
-            onClick={() => {
-              modal.current?.showModal()
-              select(i)
-            }}
-            aria-label={'Enlarge photo — ' + caption}
+            aria-label={'View ' + caption}
+            aria-pressed={index === i}
+            onClick={() => manual(i)}
           >
-            <img src={src} alt={caption} loading="lazy" />
-            <span className="circle">
-              <Expand />
-            </span>
+            <img src={src} alt="" loading="lazy" />
           </button>
         ))}
       </div>
@@ -90,7 +189,7 @@ export function Gallery() {
           <X />
         </button>
         <figure>
-          <img src={images[index].src} alt={images[index].caption} loading="lazy" />
+          <img key={index} src={images[index].src} alt={images[index].caption} loading="lazy" />
           <figcaption>
             {images[index].caption} {controls}
           </figcaption>

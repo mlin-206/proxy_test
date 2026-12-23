@@ -3,9 +3,12 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Title } from './Identity'
 import { site, number } from '../content'
 
-
-function Portal({ index, still, loading }: { index: number; still: boolean;loading:boolean }) {
+function Portal({ index, still, loading }: { index: number; still: boolean; loading: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const mode = useRef(index)
+  useEffect(() => {
+    mode.current = index
+  }, [index])
   const [fallback, setFallback] = useState(false)
   useEffect(() => {
     if (still || loading) return
@@ -14,7 +17,7 @@ function Portal({ index, still, loading }: { index: number; still: boolean;loadi
     import('../scene/sculpture')
       .then(({ mountScene }) => {
         if (cancelled || !canvas.current) return
-        dispose = mountScene(canvas.current, index)
+        dispose = mountScene(canvas.current, mode)
         setFallback(!dispose)
       })
       .catch(() => {
@@ -24,74 +27,96 @@ function Portal({ index, still, loading }: { index: number; still: boolean;loadi
       cancelled = true
       dispose?.()
     }
-  }, [index, still, loading])
+  }, [still, loading])
   return (
     <div className="portal" aria-hidden="true">
-      <div className="aura" />
-      <div className="orbital">
-        <i />
-        <i />
-      </div>
-      <div className="orbital second">
-        <i />
-      </div>
       {(still || fallback) && <img className="still" src={'/portal-' + index + '.webp'} alt="" />}
       {!still && <canvas ref={canvas} />}
     </div>
   )
 }
 
-export function Hero({ still, loading }: { still: boolean; loading:boolean }) {
+export function Hero({ still, loading }: { still: boolean; loading: boolean }) {
   const [index, setIndex] = useState(0)
+  const hero = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (still) return
+    const el = hero.current!
+    const style = el.style
+    function update() {
+      const travel = Math.max(0, Math.min(window.scrollY / el.offsetHeight, 1))
+      const hidden = travel > 0.32
+      if (el.inert !== hidden) el.inert = hidden
+      style.setProperty('--travel', String(travel))
+
+      style.setProperty('--opacity', String(Math.min(1, Math.max(0, (0.94 - travel) * 2))))
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      el.removeAttribute('style')
+      el.inert = false
+    }
+  }, [still])
   return (
-    <section id="home" className="hero">
-      <div className="landscape" />
-      <div className="dust" aria-hidden="true">
-        {Array.from({ length: 28 }, (_, i) => (
-          <i
-            key={i}
-            style={{
-              left: ((i * 47) % 100) + '%',
-              top: 12 + ((i * 11) % 61) + '%',
-              animationDelay: -i * 1.21 + 's',
-            }}
-          />
-        ))}
-      </div>
-      <Portal loading={loading} index={index} still={still} />
-      <div className="hero-copy">
-        <div className="eyebrow">{site.tagline}</div>
-        <Title />
-        <div className="festival-meta">
-          {site.date}
-          <i />
-          {site.location}
+    <div id="home" className="journey">
+      <section ref={hero} className="hero">
+        <div className="dust" aria-hidden="true">
+          {Array.from({ length: 28 }, (_, i) => (
+            <i
+              key={i}
+              style={{
+                left: ((i * 47) % 100) + '%',
+                top: 12 + ((i * 11) % 61) + '%',
+                animationDelay: -i * 1.21 + 's',
+              }}
+            />
+          ))}
         </div>
-        <a className="button primary" href="#events">
-          Explore Events <ArrowUpRight size={20} strokeWidth={2.2} />
-        </a>
-      </div>
-      <div className="hero-controls">
-        <span className="coordinates" aria-hidden="true">10.55° N &nbsp; 76.22° E</span>
-        <a href="#about" className="scroll-link">
-          Scroll to explore <ArrowDown size={16} />
-        </a>
-        <div className="switcher" role="group" aria-label="Change portal geometry">
-          <span aria-live="polite">
-            {number(index)} <b>/</b> <span>03</span>
+        <Portal loading={loading} index={index} still={still} />
+        <div className="hero-copy">
+          <div className="eyebrow">{site.tagline}</div>
+          <Title />
+          <div className="festival-meta">
+            {site.date}
+            <i />
+            {site.location}
+          </div>
+          <a className="button primary" href="#events">
+            Explore Events <ArrowUpRight size={20} strokeWidth={2.2} />
+          </a>
+        </div>
+        <div className="hero-controls">
+          <span className="coordinates" aria-hidden="true">
+            <span>10.55° N</span> <span>76.22° E</span>
           </span>
-          <button
-            className="circle"
-            aria-label="Previous portal"
-            onClick={() => setIndex((index + 2) % 3)}
-          >
-            <ArrowLeft />
-          </button>
-          <button className="circle" aria-label="Next portal" onClick={() => setIndex((index + 1) % 3)}>
-            <ArrowRight />
-          </button>
+          <a href="#about" className="scroll-link">
+            Scroll to explore <ArrowDown size={16} />
+          </a>
+          <div className="switcher" role="group" aria-label="Change portal geometry">
+            <span aria-live="polite">
+              {number(index)} <b>/</b> <span>03</span>
+            </span>
+            <button
+              className="circle"
+              aria-label="Previous portal"
+              onClick={() => setIndex((index + 2) % 3)}
+            >
+              <ArrowLeft />
+            </button>
+            <button
+              className="circle"
+              aria-label="Next portal"
+              onClick={() => setIndex((index + 1) % 3)}
+            >
+              <ArrowRight />
+            </button>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

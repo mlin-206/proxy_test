@@ -26,10 +26,28 @@ export function Brand() {
   )
 }
 
+export function DisplayMark() {
+  return (
+    <svg
+      className="wordmark"
+      aria-hidden="true"
+      viewBox="0 0 620 104"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="11.5"
+    >
+      <path d="M0 7H80a23 23 0 0 1 0 46H6v50" />
+      <path d="M128 7h80a23 23 0 0 1 0 46H134v50m74-50a23 23 0 0 1 23 23v27" />
+      <path d="M306 6a46 46 0 1 0 .1 0Z" />
+      <path d="M373 3l99 98M472 3l-99 98" />
+      <path d="M496 1a59 54 0 0 0 118 0M555 55v48" />
+    </svg>
+  )
+}
 export function Title() {
   return (
     <h1 aria-label={'PROXY ' + site.edition}>
-      <Wordmark />
+      <DisplayMark />
       <sup>{site.edition}</sup>
     </h1>
   )
