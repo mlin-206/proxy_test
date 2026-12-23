@@ -37,7 +37,7 @@ window.PROXY = {
     {
       title: 'Build and Battle',
       category: 'Competitions',
-      art: 'orbit',
+      art: 'grid',
       description:
         'Design and train a bot, then send it into head-to-head matches. Each round puts your team’s decisions about strategy, logic and machine learning to the test.',
       details: [
@@ -56,33 +56,6 @@ window.PROXY = {
         ['Format', 'Team competition'],
         ['Focus', 'Coding and problem solving'],
       ],
-      registrationUrl: '',
-    },
-    {
-      title: 'Workshops',
-      category: 'Learning',
-      art: 'grid',
-      description:
-        'Work through a technical project with a mentor, try new tools and ask questions as you build. Topics and prerequisites will be announced with the workshop schedule.',
-      details: [['Format', 'Hands-on sessions']],
-      registrationUrl: '',
-    },
-    {
-      title: 'Tech Expo',
-      category: 'Showcase',
-      art: 'knot',
-      description:
-        'Bring a project to campus and show how it works. Meet the people behind other builds and exchange feedback on the engineering decisions that brought each idea to life.',
-      details: [['Format', 'Project exhibition']],
-      registrationUrl: '',
-    },
-    {
-      title: 'Pro-Night',
-      category: 'Culturals',
-      art: 'pulse',
-      description:
-        'Join the crowd for PROXY’s first Pro-Night, an evening of live music and cultural performances on campus. The artist lineup will be announced closer to the festival.',
-      details: [['Format', 'Live performances']],
       registrationUrl: '',
     },
   ],

@@ -2,7 +2,7 @@ import { About, Sponsors, Closing } from './components/Sections'
 import { Events, PreEvents } from './components/Events'
 import { Gallery } from './components/Gallery'
 import { createRoot } from 'react-dom/client'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { Navigation } from './components/Navigation'
 import { Hero } from './components/Hero'
 import { Intro } from './components/Intro'
@@ -22,6 +22,11 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'instant' })
     setPhase('loading')
   }
+  useLayoutEffect(() => {
+    if (location.hash && !window.scrollY) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+    }
+  }, [])
   useEffect(() => {
     if (still) {
       setPhase('ready')
@@ -43,7 +48,7 @@ function App() {
       { rootMargin: '0px 0px -5% 0px' },
     )
     document
-      .querySelectorAll('.reveal,.partners,.contact-grid,footer,.cards,.filmstrip')
+      .querySelectorAll('.reveal,.partners,.contact-grid,footer,.programme,.filmstrip')
       .forEach((section) => observer.observe(section))
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const update = () => setStill(motion.matches)

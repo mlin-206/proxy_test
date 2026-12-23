@@ -1,113 +1,108 @@
 import { Heading } from './Heading'
-import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, X } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
+import { ArrowUpRight } from 'lucide-react'
 import { mailto, site, number, type FestivalEvent } from '../content'
 import { Impossible } from './Impossible'
 import { Artwork } from './Artwork'
+import './events.css'
 
-function Details({ event, close }: { event: FestivalEvent; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const register = event.registrationUrl
-  useEffect(() => {
-    const modal = ref.current!
-    modal.showModal()
-    return () => modal.close()
-  }, [])
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby="event-name"
-      onClose={close}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) ref.current?.close()
-      }}
-    >
-      <article>
-        <button
-          className="circle dismiss"
-          aria-label="Close details"
-          onClick={() => ref.current?.close()}
-        >
-          <X />
-        </button>
-        <div className="event-visual">
-          <Artwork art={event.art} />
-        </div>
-        <div className="details">
-          <div className="micro">{event.category}</div>
-          <h3 id="event-name">{event.title}</h3>
-          <p>{event.description}</p>
-          <dl>
-            {event.details?.map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <a
-            className="button primary"
-            href={register || mailto('Registration enquiry for ' + event.title)}
-            target={register ? '_blank' : undefined}
-            rel="noreferrer"
-          >
-            {register ? 'Register now' : 'Ask about registration'} <ArrowUpRight size={18} />
-          </a>
-          {!register && (
-            <small>Registration link coming soon. Email the festival team for updates.</small>
-          )}
-        </div>
-      </article>
-    </dialog>
-  )
+function moveArtwork(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return
+  }
+
+  const stage = event.currentTarget
+  const { left, top, width, height } = stage.getBoundingClientRect()
+  stage.style.setProperty('--art-x', String((event.clientX - left) / width - 0.5))
+  stage.style.setProperty('--art-y', String((event.clientY - top) / height - 0.5))
 }
 
-function Cards({ events }: { events: FestivalEvent[] }) {
-  const [selected, setSelected] = useState<FestivalEvent>()
+function Sculpture({ art }: { art: FestivalEvent['art'] }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const scene = useRef<ReturnType<typeof import('../scene/eventObject').mountEventObject> | null>(null)
+  const currentArt = useRef(art)
+  useEffect(() => {
+    currentArt.current = art
+    scene.current?.select(art)
+  }, [art])
+  useEffect(() => {
+    const el = canvas.current!
+    let cancelled = false
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        observer.disconnect()
+        import('../scene/eventObject')
+          .then(({ mountEventObject }) => {
+            if (!cancelled) scene.current = mountEventObject(el, currentArt.current)
+          })
+          .catch(() => {
+            /* The inline illustration is the WebGL fallback. */
+          })
+      },
+      { rootMargin: '150px' },
+    )
+    observer.observe(el)
+    return () => {
+      cancelled = true
+      observer.disconnect()
+      scene.current?.dispose()
+      scene.current = null
+    }
+  }, [])
   return (
     <>
-      <div className="cards">
-        {events.map((event, i) => (
-          <button
-            key={event.title}
-            className="event-card"
-            aria-haspopup="dialog"
-            onPointerMove={(e) => {
-              const el = e.currentTarget
-              const box = el.getBoundingClientRect()
-              el.style.setProperty('--mx', String((e.clientX - box.left) / box.width - 0.5))
-              el.style.setProperty('--my', String((e.clientY - box.top) / box.height - 0.5))
-            }}
-            onClick={() => setSelected(event)}
-          >
-            <span className="micro">
-              <span>{event.category}</span>
-              <span>{number(i)}</span>
-            </span>
-            <Artwork art={event.art} />
-            <span className="event-name">
-              {event.title}
-              <span className="circle">
-                <ArrowUpRight />
-              </span>
-            </span>
-          </button>
-        ))}
-      </div>
-      {selected && <Details event={selected} close={() => setSelected(undefined)} />}
+      <span>
+        <Artwork art={art} />
+      </span>
+      <canvas ref={canvas} />
     </>
   )
 }
 
-export function Events() {
-  const [filter, setFilter] = useState('All')
-  const options = ['All', ...new Set(site.events.map((item) => item.category))]
-  const events = site.events.filter((event) => filter === 'All' || event.category === filter)
+function Dial({ position }: { position: number }) {
   return (
-    <section id="events" className="block reveal">
-      <div className="section-head">
-        <Heading>Events</Heading>
-        <div className="filters" role="group" aria-label="Filter events">
+    <svg className="event-dial" viewBox="-205 -205 410 410" fill="none" aria-hidden="true">
+      <circle r="180" stroke="#adcabc" strokeOpacity=".42" />
+      <circle r="151" stroke="#c5d9c9" strokeOpacity=".25" />
+      <circle r="140" stroke="#f5bc88" strokeOpacity=".38" strokeDasharray="1 8" />
+      <g className="dial-graduations">
+        {Array.from({ length: 120 }, (_, i) => (
+          <path
+            key={i}
+            d={i % 10 === 0 ? 'M0 -184v-10' : 'M0 -184v-3'}
+            transform={'rotate(' + i * 3 + ')'}
+            stroke={i % 10 === 0 ? '#ffaa61' : '#85a79e'}
+          />
+        ))}
+      </g>
+      <g className="dial-arm" style={{ transform: `rotate(${[-90, 22, 142][position] ?? -90}deg)` }}>
+        <circle r="163" stroke="#ffae70" strokeWidth="2" strokeDasharray="110 914" />
+        <circle cx="163" r="4" fill="#ffd4a4" />
+      </g>
+    </svg>
+  )
+}
+
+function Programme({ events }: { events: FestivalEvent[] }) {
+  const [filter, setFilter] = useState('All')
+  const [selected, setSelected] = useState(0)
+  const titleId = useId()
+  const previewId = useId()
+  const options = ['All', ...new Set(events.map((event) => event.category))]
+  const visible = events
+    .map((event, i) => ({ event, i }))
+    .filter(({ event }) => filter === 'All' || event.category === filter)
+  const active = visible.find(({ i }) => i === selected) ?? visible[0]
+
+  if (!active) return null
+
+  const { event } = active
+  const registration = event.registrationUrl
+  return (
+    <div className="programme">
+      {options.length > 2 && (
+        <div className="event-filters" role="group" aria-label="Filter events">
           {options.map((category) => (
             <button
               key={category}
@@ -118,8 +113,78 @@ export function Events() {
             </button>
           ))}
         </div>
+      )}
+      <div className="programme-layout">
+        <div className="event-instrument">
+          <div className="event-index" role="group" aria-label="Choose an event">
+            {visible.map(({ event: entry, i }) => (
+              <button
+                key={entry.title}
+                aria-pressed={active.i === i}
+                aria-controls={previewId}
+                onClick={() => setSelected(i)}
+              >
+                <span className="micro" aria-hidden="true">
+                  {number(i)}
+                </span>
+                <span>{entry.title}</span>
+              </button>
+            ))}
+          </div>
+          <div
+            className="event-stage"
+            aria-hidden="true"
+            onPointerMove={moveArtwork}
+            onPointerLeave={(e) => {
+              e.currentTarget.style.removeProperty('--art-x')
+              e.currentTarget.style.removeProperty('--art-y')
+            }}
+          >
+            <Dial position={visible.indexOf(active)} />
+            <div className="event-figure">
+              <Sculpture art={event.art} />
+            </div>
+          </div>
+        </div>
+        <article className="event-summary" id={previewId} aria-labelledby={titleId}>
+          <div aria-live="polite" aria-atomic="true">
+            <div className="event-copy" key={event.title}>
+              <span className="micro">
+                Event {number(active.i)} / {number(events.length - 1)} · {event.category}
+              </span>
+              <h3 id={titleId}>{event.title}</h3>
+              <p>{event.description}</p>
+              {!!event.details?.length && (
+                <dl>
+                  {event.details.map(([label, value]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          </div>
+          <a
+            className="button primary"
+            href={registration || mailto('Registration enquiry for ' + event.title)}
+            target={registration ? '_blank' : undefined}
+            rel="noreferrer"
+          >
+            {registration ? 'Register now' : 'Ask about registration'} <ArrowUpRight size={18} />
+          </a>
+        </article>
       </div>
-      <Cards events={events} />
+    </div>
+  )
+}
+
+export function Events() {
+  return (
+    <section id="events" className="block reveal">
+      <Heading>Events</Heading>
+      <Programme events={site.events} />
     </section>
   )
 }
@@ -130,7 +195,7 @@ export function PreEvents() {
       {site.preEvents.length ? (
         <>
           <Heading>Pre-events</Heading>
-          <Cards events={site.preEvents} />
+          <Programme events={site.preEvents} />
         </>
       ) : (
         <div className="split">

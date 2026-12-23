@@ -1,66 +1,79 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
-import { Title } from './Identity'
-import { site, number } from '../content'
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { Title } from "./Identity";
+import { site, number } from "../content";
 
-function Portal({ index, still, loading }: { index: number; still: boolean; loading: boolean }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const mode = useRef(index)
+function Portal({
+  index,
+  still,
+  loading,
+}: {
+  index: number;
+  still: boolean;
+  loading: boolean;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const mode = useRef(index);
   useEffect(() => {
-    mode.current = index
-  }, [index])
-  const [fallback, setFallback] = useState(false)
+    mode.current = index;
+  }, [index]);
+  const [fallback, setFallback] = useState(false);
   useEffect(() => {
-    if (still || loading) return
-    let cancelled = false
-    let dispose: (() => void) | undefined
-    import('../scene/sculpture')
+    if (still || loading) return;
+    let cancelled = false;
+    let dispose: (() => void) | undefined;
+    import("../scene/sculpture")
       .then(({ mountScene }) => {
-        if (cancelled || !canvas.current) return
-        dispose = mountScene(canvas.current, mode)
-        setFallback(!dispose)
+        if (cancelled || !canvas.current) return;
+        dispose = mountScene(canvas.current, mode);
+        setFallback(!dispose);
       })
       .catch(() => {
-        if (!cancelled) setFallback(true)
-      })
+        if (!cancelled) setFallback(true);
+      });
     return () => {
-      cancelled = true
-      dispose?.()
-    }
-  }, [still, loading])
+      cancelled = true;
+      dispose?.();
+    };
+  }, [still, loading]);
   return (
     <div className="portal" aria-hidden="true">
-      {(still || fallback) && <img className="still" src={'/portal-' + index + '.webp'} alt="" />}
+      {(still || fallback) && (
+        <img className="still" src={"/portal-" + index + ".webp"} alt="" />
+      )}
       {!still && <canvas ref={canvas} />}
     </div>
-  )
+  );
 }
 
 export function Hero({ still, loading }: { still: boolean; loading: boolean }) {
-  const [index, setIndex] = useState(0)
-  const hero = useRef<HTMLElement>(null)
+  const [index, setIndex] = useState(0);
+  const hero = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (still) return
-    const el = hero.current!
-    const style = el.style
+    if (still) return;
+    const el = hero.current!;
+    const style = el.style;
     function update() {
-      const travel = Math.max(0, Math.min(window.scrollY / el.offsetHeight, 1))
-      const hidden = travel > 0.32
-      if (el.inert !== hidden) el.inert = hidden
-      style.setProperty('--travel', String(travel))
+      const travel = Math.max(0, Math.min(window.scrollY / el.offsetHeight, 1));
+      const hidden = travel > 0.32;
+      if (el.inert !== hidden) el.inert = hidden;
+      style.setProperty("--travel", String(travel));
 
-      style.setProperty('--opacity', String(Math.min(1, Math.max(0, (0.94 - travel) * 2))))
+      style.setProperty(
+        "--opacity",
+        String(Math.min(1, Math.max(0, (0.94 - travel) * 2))),
+      );
     }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-      el.removeAttribute('style')
-      el.inert = false
-    }
-  }, [still])
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      el.removeAttribute("style");
+      el.inert = false;
+    };
+  }, [still]);
   return (
     <div id="home" className="journey">
       <section ref={hero} className="hero">
@@ -69,16 +82,15 @@ export function Hero({ still, loading }: { still: boolean; loading: boolean }) {
             <i
               key={i}
               style={{
-                left: ((i * 47) % 100) + '%',
-                top: 12 + ((i * 11) % 61) + '%',
-                animationDelay: -i * 1.21 + 's',
+                left: ((i * 47) % 100) + "%",
+                top: 12 + ((i * 11) % 61) + "%",
+                animationDelay: -i * 1.21 + "s",
               }}
             />
           ))}
         </div>
         <Portal loading={loading} index={index} still={still} />
         <div className="hero-copy">
-          <div className="eyebrow">{site.tagline}</div>
           <Title />
           <div className="festival-meta">
             {site.date}
@@ -96,7 +108,11 @@ export function Hero({ still, loading }: { still: boolean; loading: boolean }) {
           <a href="#about" className="scroll-link">
             Scroll to explore <ArrowDown size={16} />
           </a>
-          <div className="switcher" role="group" aria-label="Change portal geometry">
+          <div
+            className="switcher"
+            role="group"
+            aria-label="Change portal geometry"
+          >
             <span aria-live="polite">
               {number(index)} <b>/</b> <span>03</span>
             </span>
@@ -118,5 +134,5 @@ export function Hero({ still, loading }: { still: boolean; loading: boolean }) {
         </div>
       </section>
     </div>
-  )
+  );
 }

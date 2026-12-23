@@ -231,58 +231,6 @@ footer button:hover {
     rotate: 120deg;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .event-card {
-    position: relative;
-    isolation: isolate;
-    --mx: 0;
-    --my: 0;
-  }
-  .event-card:hover {
-    transform: translateY(-6px) rotateY(calc(var(--mx) * -15deg)) rotateX(calc(var(--my) * 15deg));
-  }
-  .event-card:before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    opacity: 0;
-    transition: opacity 0.4s;
-    background: radial-gradient(
-      circle at calc(50% + var(--mx) * 100%) calc(50% + var(--my) * 100%),
-      #9afffa21,
-      transparent 60%
-    );
-  }
-  .event-card:hover:before {
-    opacity: 1;
-  }
-  .event-card:hover .artwork {
-    transform: translate(calc(var(--mx) * 25px), calc(var(--my) * 25px)) scale(1.08)
-      rotate(calc(18deg * var(--mx)));
-  }
-  .artwork g > * {
-    transition:
-      rotate 1.5s var(--ease),
-      scale 1.3s var(--ease);
-  }
-  .event-card:is(:hover, :focus-visible) .artwork g > :nth-child(odd) {
-    rotate: calc(35deg + 120deg * var(--mx));
-    scale: calc(0.96 + var(--my) * 0.28);
-  }
-  .event-card:is(:hover, :focus-visible) .artwork g > :nth-child(even) {
-    rotate: calc(-25deg - 70deg * var(--my));
-  }
-  .event-visual .artwork g > :nth-child(odd) {
-    animation: moire 8s ease-in-out infinite;
-  }
-  @keyframes moire {
-    50% {
-      rotate: 54deg;
-      scale: 0.8;
-    }
-  }
-}
 .impossible .micro {
   white-space: nowrap;
 }
@@ -371,14 +319,13 @@ footer button:hover {
 }
 @media (prefers-reduced-motion: no-preference) {
   .entered .title-word > span {
-    animation: letter-in 0.94s var(--ease) backwards;
+    animation: letter-in 0.76s var(--ease) backwards;
   }
   .entered .label:before {
     animation: line-in 0.95s var(--ease) both;
     transform-origin: left;
   }
   .partners.entered img,
-  .cards.entered > .event-card,
   .contact-grid.entered > *,
   footer.entered .wordmark path,
   .filmstrip.entered button {
@@ -386,23 +333,23 @@ footer button:hover {
     transform-box: fill-box;
     transform-origin: center;
   }
-  :is(.partners, .cards, .contact-grid, .filmstrip).entered > :nth-child(2),
+  :is(.partners, .contact-grid, .filmstrip).entered > :nth-child(2),
   footer.entered path:nth-child(2) {
     animation-delay: 0.09s;
   }
-  :is(.partners, .cards, .filmstrip).entered > :nth-child(3),
+  :is(.partners, .filmstrip).entered > :nth-child(3),
   footer.entered path:nth-child(3) {
     animation-delay: 0.18s;
   }
-  :is(.partners, .cards, .filmstrip).entered > :nth-child(4),
+  :is(.partners, .filmstrip).entered > :nth-child(4),
   footer.entered path:nth-child(4) {
     animation-delay: 0.27s;
   }
-  :is(.cards, .filmstrip).entered > :nth-child(5),
+  .filmstrip.entered > :nth-child(5),
   footer.entered path:nth-child(5) {
     animation-delay: 0.36s;
   }
-  :is(.cards, .filmstrip).entered > :nth-child(n + 6) {
+  .filmstrip.entered > :nth-child(n + 6) {
     animation-delay: 0.42s;
   }
   .contact-end i {
@@ -419,7 +366,7 @@ footer button:hover {
   }
   @keyframes letter-in {
     from {
-      transform: translateY(50%) rotateX(-100deg) rotateY(45deg);
+      transform: translateY(30%) rotateX(-38deg);
       opacity: 0;
     }
   }
@@ -431,11 +378,7 @@ footer button:hover {
   @keyframes rise {
     from {
       opacity: 0;
-      transform: perspective(900px) translateY(43px) rotateX(24deg) scale(0.94);
-      clip-path: inset(0 0 88% 0);
-    }
-    to {
-      clip-path: inset(0);
+      transform: translateY(18px) scale(0.98);
     }
   }
 }
