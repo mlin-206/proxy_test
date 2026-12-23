@@ -201,10 +201,9 @@
     height: 44px;
   }
   .lattice {
-    height: 113%;
-    top: -4%;
-    width: 114%;
-    left: -7%;
+    inset: -10% -11% auto;
+    width: 122%;
+    height: 118%;
   }
   .filmstrip {
     gap: 4vw;
