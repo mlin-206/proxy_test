@@ -14,7 +14,9 @@ export function Atmosphere({ still }: { still: boolean }) {
       px = 0.5,
       py = 0.5,
       x = 0.5,
-      y = 0.5
+      y = 0.5,
+      scroll = window.scrollY,
+      targetScroll = scroll
     const dust = Array.from({ length: 200 }, (_, i) => [
       (i * 0.618) % 1,
       (i * 0.7331) % 1,
@@ -22,10 +24,16 @@ export function Atmosphere({ still }: { still: boolean }) {
     ])
     function paint(now: number) {
       if (!still) frame = requestAnimationFrame(paint)
-      if (!still && now - last < 35) return
+      if (!still && now - last < 42) return
       last = now
-      const scroll = still ? h : window.scrollY
-      if (scroll < h * 0.035) return
+      targetScroll = still ? h : window.scrollY
+      scroll += (targetScroll - scroll) * 0.12
+      if (scroll < h * 0.035) {
+        ctx.clearRect(0, 0, w, h)
+        canvas.style.setProperty('--light-x', '85%')
+        canvas.style.setProperty('--light-y', '30%')
+        return
+      }
       const t = now * 0.00024
       x += (px - x) * 0.055
       y += (py - y) * 0.055
@@ -41,11 +49,11 @@ export function Atmosphere({ still }: { still: boolean }) {
       gradient.addColorStop(0.83, '#27b6b529')
       gradient.addColorStop(1, '#c9f3ec5c')
       ctx.strokeStyle = gradient
-      for (let i = 0; i < 32; i++) {
-        const d = i / 31
+      for (let i = 0; i < 20; i++) {
+        const d = i / 19
         ctx.beginPath()
-        for (let j = 0; j <= 80; j++) {
-          const u = j / 80
+        for (let j = 0; j <= 56; j++) {
+          const u = j / 56
           const lift = Math.exp(-14 * (u - x) ** 2) * (y - 0.5)
           const a = u * 8 + t + phase + d * 1.25
           ctx.lineTo(
@@ -69,23 +77,28 @@ export function Atmosphere({ still }: { still: boolean }) {
     function resize() {
       w = canvas.clientWidth
       h = canvas.clientHeight
-      const ratio = Math.min(devicePixelRatio, 1, 1100 / w)
+      const ratio = Math.min(devicePixelRatio, 1, 1100 / Math.max(w, 1))
       canvas.width = w * ratio
       canvas.height = h * ratio
-      ctx.scale(ratio, ratio)
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
       if (still) paint(0)
     }
     function move(e: PointerEvent) {
       px = e.clientX / w
       py = e.clientY / h
     }
+    function onScroll() {
+      targetScroll = window.scrollY
+    }
     resize()
     if (!still) frame = requestAnimationFrame(paint)
     window.addEventListener('resize', resize)
+    window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('pointermove', move)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', resize)
+      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('pointermove', move)
     }
   }, [still])

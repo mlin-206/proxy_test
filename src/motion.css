@@ -249,8 +249,6 @@ footer button:hover {
   }
   .hero-copy {
     opacity: calc(1 - var(--travel) * 3.4);
-    scale: calc(1 + var(--travel) * 0.38);
-    transform-origin: 0 0;
   }
   .hero h1 .wordmark {
     overflow: visible;
@@ -273,7 +271,7 @@ footer button:hover {
     --direction: 2;
   }
   .hero-controls {
-    opacity: calc(1 - var(--travel) * 6);
+    opacity: calc(1 - var(--travel) * 3.4);
   }
   .fold {
     animation: turn-in 1.25s var(--ease) backwards;
@@ -366,7 +364,7 @@ footer button:hover {
   }
   @keyframes letter-in {
     from {
-      transform: translateY(30%) rotateX(-38deg);
+      transform: translate3d(0, 18px, 0);
       opacity: 0;
     }
   }

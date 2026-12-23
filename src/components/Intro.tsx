@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { ArrowRight } from 'lucide-react'
 import { Wordmark } from './Identity'
 
 const tau = Math.PI * 2
@@ -94,15 +93,10 @@ export function Intro({ finish }: { finish: () => void }) {
       if (progress === 1 || elapsed > 4) finish()
       else frame = requestAnimationFrame(tick)
     }
-    function skip(e: KeyboardEvent) {
-      if (e.key === 'Escape') finish()
-    }
-    window.addEventListener('keydown', skip)
     window.addEventListener('resize', resize)
     frame = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener('keydown', skip)
       window.removeEventListener('resize', resize)
     }
   }, [finish])
@@ -117,9 +111,6 @@ export function Intro({ finish }: { finish: () => void }) {
         </div>
         <Wordmark />
       </div>
-      <button onClick={finish} className="micro">
-        Skip intro <ArrowRight size={16} />
-      </button>
     </div>
   )
 }

@@ -18,10 +18,6 @@ function App() {
   )
   const loading = phase === 'loading'
   const open = useCallback(() => setPhase('opening'), [])
-  function replay() {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-    setPhase('loading')
-  }
   useLayoutEffect(() => {
     if (location.hash && !window.scrollY) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
@@ -45,7 +41,7 @@ function App() {
             observer.unobserve(entry.target)
           }
       },
-      { rootMargin: '0px 0px -5% 0px' },
+      { rootMargin: '0px 0px -14% 0px', threshold: 0.08 },
     )
     document
       .querySelectorAll('.reveal,.partners,.contact-grid,footer,.programme,.filmstrip')
@@ -72,7 +68,7 @@ function App() {
           <PreEvents />
           <Sponsors />
           <Contact still={still} />
-          <Closing replay={still ? undefined : replay} />
+          <Closing />
         </main>
       </div>
     </div>

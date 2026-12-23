@@ -23,7 +23,7 @@ function Fold({ still }: { still: boolean }) {
           })
           .catch(() => setActive(false))
       },
-      { rootMargin: '500px' },
+      { rootMargin: '160px 0px', threshold: 0.08 },
     )
     observer.observe(canvas)
     return () => {

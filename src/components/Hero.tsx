@@ -53,16 +53,22 @@ export function Hero({ still, loading }: { still: boolean; loading: boolean }) {
     if (still) return;
     const el = hero.current!;
     const style = el.style;
+    let travel = 0
+    let target = 0
+    let frame = 0
     function update() {
-      const travel = Math.max(0, Math.min(window.scrollY / el.offsetHeight, 1));
-      const hidden = travel > 0.32;
-      if (el.inert !== hidden) el.inert = hidden;
+      target = Math.max(0, Math.min(window.scrollY / el.offsetHeight, 1))
+      if (!frame) frame = requestAnimationFrame(draw)
+    }
+    function draw() {
+      travel += (target - travel) * 0.2
+      if (Math.abs(target - travel) < 0.001) travel = target
       style.setProperty("--travel", String(travel));
-
-      style.setProperty(
-        "--opacity",
-        String(Math.min(1, Math.max(0, (0.94 - travel) * 2))),
-      );
+      const opacity = Math.max(0, 1 - travel * 3.4)
+      style.setProperty("--opacity", String(Math.max(0, 1 - travel * 1.7)))
+      if (el.inert !== (opacity < 0.02)) el.inert = opacity < 0.02
+      if (travel !== target) frame = requestAnimationFrame(draw)
+      else frame = 0
     }
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -70,6 +76,7 @@ export function Hero({ still, loading }: { still: boolean; loading: boolean }) {
     return () => {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
+      cancelAnimationFrame(frame)
       el.removeAttribute("style");
       el.inert = false;
     };

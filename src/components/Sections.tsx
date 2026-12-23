@@ -1,5 +1,5 @@
 import { Heading } from './Heading'
-import { RotateCcw, ArrowUp, ArrowUpRight } from 'lucide-react'
+import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import { site, mailto } from '../content'
 import { Perspective } from './Perspective'
 import { DisplayMark, Wordmark } from './Identity'
@@ -38,19 +38,13 @@ export function Sponsors() {
     </section>
   )
 }
-export function Closing({ replay }: { replay?: () => void }) {
+export function Closing() {
   return (
     <div className="closing">
       <footer>
         <Wordmark />
         <div className="micro">
           <span>© PROXY CSE · {site.location}</span>
-          {replay && (
-            <button onClick={replay}>
-              <RotateCcw size={15} />
-              Replay intro
-            </button>
-          )}
           <a href="#home">
             Back to top <ArrowUp size={17} />
           </a>
