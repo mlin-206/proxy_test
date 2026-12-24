@@ -32,12 +32,14 @@
 .event-index {
   display: flex;
   gap: 2.2vw;
+  min-width: 0;
   margin-left: auto;
-  overflow: auto;
+  overflow-x: auto;
   scrollbar-width: none;
 }
 .event-index button {
   display: flex;
+  flex: none;
   gap: 8px;
   align-items: center;
   white-space: nowrap;
@@ -87,6 +89,9 @@
   width: 85%;
   position: absolute;
 }
+.event-carousel {
+  display: none;
+}
 .exhibit-controls {
   grid-area: controls;
   display: flex;
@@ -102,9 +107,9 @@
   .showcase:not(.unpinned):after {
     content: '';
     display: block;
-    height: calc(var(--stops) * 85svh);
+    height: calc(var(--stops) * 120svh);
   }
-  .showcase .exhibit {
+  .showcase:not(.unpinned) .exhibit {
     position: sticky;
     top: 76px;
     min-height: calc(100svh - 76px);
@@ -125,8 +130,9 @@
     padding-bottom: 6px;
   }
   .event-index {
-    width: 100%;
+    flex: 0 0 100%;
     gap: 16px;
+    overscroll-behavior-x: contain;
   }
   .event-index button {
     font-size: 12px;
@@ -138,8 +144,28 @@
   .exhibit-view {
     height: clamp(208px, 32svh, 365px);
     min-height: 0;
+    touch-action: auto;
   }
-  .exhibit-view .artwork {
+  .exhibit-view > .artwork {
+    display: none;
+  }
+  .event-carousel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .event-slide {
+    position: relative;
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+  .event-slide .artwork {
     height: 100%;
     width: 100%;
   }

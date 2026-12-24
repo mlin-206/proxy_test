@@ -7,6 +7,11 @@ import type { FestivalEvent } from '../content'
 // The landing and the gallery share the same horizon. Receding rails, staircases
 // and reflected light give the visitor scale as they move between exhibits.
 const spacing = 8.6
+const walkRate = 0.68
+const walkerScale = 0.88
+const plankSpacing = 0.43
+// The planted foot travels about 0.8 model units per second of the clip.
+const strideSpeed = 0.8 * walkerScale
 
 function hall() {
   const group = new T.Group()
@@ -50,7 +55,7 @@ function hall() {
         v=uv;
         n=normalize(mat3(instanceMatrix)*normal);
         vec4 pos=instanceMatrix*vec4(position,1.);
-        p=pos.xyz;
+        p=(modelMatrix*pos).xyz;
         gl_Position=projectionMatrix*modelViewMatrix*pos;
       }`,
     fragmentShader: `
@@ -113,8 +118,12 @@ function hall() {
     }
     box(0, -1.63, 0.55, 2.7, 0.27, 1.91)
   })
+  const walkway = blocks((box) => {
+    for (let i = -40; i <= 40; i++) {
+      box(i * plankSpacing, -1.62, 0.55, 0.418, 0.25, 2.4)
+    }
+  })
   const deck = blocks((box) => {
-    for (let i = -65; i <= 65; i++) box(i * 0.43, -1.62, 0.55, 0.418, 0.25, 2.4)
     for (let i = -2; i <= 2; i++) {
       for (let j = 0; j < 5; j++)
         box(i * spacing, -1.9 - j * 0.16, 0, 3.8 - j * 0.24, 0.14, 3.2 - j * 0.24)
@@ -135,12 +144,14 @@ function hall() {
   })
   return {
     group,
-    update(mode: string, offset: number) {
+    update(mode: string, offset: number, walkPhase: number) {
       const moving = mode === 'events' || mode === 'pre-events'
+      walkway.visible = moving
       deck.visible = moving
       frames.visible = mode === 'gate'
       steps.visible = !moving
       city.position.x = -Math.sin(offset * Math.PI * 2) * 0.45
+      walkway.position.x = -((walkPhase * strideSpeed) % plankSpacing)
       deck.position.x = -(offset - Math.round(offset)) * spacing
       backdrop.material.uniforms.door.value = frames.visible
       backdrop.material.uniforms.phase.value = offset * 14
@@ -187,18 +198,19 @@ export function mountPassage(canvas: HTMLCanvasElement) {
   window.addEventListener('pointermove', move)
   resize()
   let last = 0,
-    previous = 0,
+    previous = scrollY,
     speed = 0
-  const positions = new Map<HTMLElement, number>()
+  const walks = new Map<HTMLElement, { position: number; phase: number; weight: number }>()
   let painted = false
   renderer.setAnimationLoop((now) => {
-    if (document.hidden || now - last < 20) return
+    if (document.hidden || now - last < 14) return
+    const delta = Math.min((now - last) * 0.001, 0.05)
     last = now
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     const time = now * 0.001
-    pointer.lerp(target, 0.1)
-    speed += (Math.min(1, Math.abs(scrollY - previous) * 0.085) - speed) * 0.17
+    pointer.lerp(target, 1 - Math.exp(-4 * delta))
+    speed = T.MathUtils.damp(speed, Math.min(1, Math.abs(scrollY - previous) / (delta * 400)), 7, delta)
     previous = scrollY
     if (
       !painted &&
@@ -233,19 +245,35 @@ export function mountPassage(canvas: HTMLCanvasElement) {
         (2 * Math.atan(Math.max(1, (height / width) * 0.94) * 0.385 * 1.35) * 180) / Math.PI
       camera.updateProjectionMatrix()
       const desired = Number(room.dataset.position || 0)
-      const from = positions.get(room) ?? desired
-      const offset =
-        Math.abs(desired - from) < 0.002 ? desired : T.MathUtils.lerp(from, desired, 0.26)
-      positions.set(room, offset)
-
+      const exhibit = !arrival && !gate
+      let offset = desired
+      let walkPhase = 0
+      let walkWeight = 0
+      if (exhibit) {
+        const walk = walks.get(room) ?? { position: desired, phase: 0, weight: 0 }
+        const distance = desired - walk.position
+        const travel = Math.abs(distance) < 0.001
+          ? distance
+          : T.MathUtils.clamp(distance * (1 - Math.exp(-5 * delta)), -delta, delta)
+        walk.position += travel
+        const pace = Math.min(1, Math.abs(travel) / (delta * 0.12))
+        walk.phase += delta * walkRate * pace
+        walk.weight = T.MathUtils.damp(walk.weight, pace, 12, delta)
+        if (walk.weight < 0.005 && pace === 0) walk.weight = 0
+        walks.set(room, walk)
+        offset = walk.position
+        walkPhase = walk.phase
+        walkWeight = walk.weight
+      }
       const depth = (h / 2 - y) / h
+
       camera.position.set(
         pointer.x * 0.86 + Math.sin(offset * Math.PI * 2) * 0.22,
         0.4 + pointer.y * 0.41 + depth * 1.5,
         10 - approach * 4,
       )
       camera.lookAt(0, -0.14, 0)
-      architecture.update(mode, offset)
+      architecture.update(mode, offset, walkPhase)
       cube.group.visible = arrival
       if (arrival) {
         cube.update(time, depth, pointer)
@@ -253,7 +281,7 @@ export function mountPassage(canvas: HTMLCanvasElement) {
         cube.group.scale.setScalar(1.12)
       }
       models.forEach((model) => (model.visible = false))
-      if (!arrival && !gate) {
+      if (exhibit) {
         const art = room.dataset.art?.split(',') || []
         for (
           let i = Math.max(0, Math.floor(offset) - 1);
@@ -274,15 +302,10 @@ export function mountPassage(canvas: HTMLCanvasElement) {
         }
       }
       const walker = actor.walker
-      walker.scale.setScalar(0.88)
-      walker.position.set(
-        arrival || gate ? 0 : -1.05 + Math.sin(offset * Math.PI) * 0.46,
-        -1.49,
-        1.38,
-      )
-      const walking = Math.max(speed, Math.min(1, Math.abs(desired - offset) * 5))
-      walker.rotation.y = arrival || gate ? 0 : -0.42 - walking * 1.06
-      actor.animate((Math.abs(depth) * 4 + offset * 14) % 2, walking)
+      walker.scale.setScalar(walkerScale)
+      walker.position.set(exhibit ? -1.05 : 0, -1.49, 1.38)
+      walker.rotation.y = exhibit ? -Math.PI / 2 : 0
+      actor.animate(exhibit ? walkPhase : Math.abs(depth) * 4, exhibit ? walkWeight : speed)
       renderer.clearDepth()
       renderer.render(scene, camera)
     }

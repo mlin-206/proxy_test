@@ -10,6 +10,8 @@ function Programme({ events, id }: { events: FestivalEvent[]; id: string }) {
   const [selected, setSelected] = useState(0)
   const section = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
+  const carousel = useRef<HTMLDivElement>(null)
+  const index = useRef<HTMLDivElement>(null)
   const start = useRef({ x: 0, y: 0 })
   const titleId = useId()
   const filters = ['All', ...new Set(events.map((e) => e.category))]
@@ -18,32 +20,39 @@ function Programme({ events, id }: { events: FestivalEvent[]; id: string }) {
   const current = Math.min(selected, last)
   const event = visible[current]
 
-  // One viewport of vertical motion carries the camera between adjacent exhibits.
-  // Short windows and reduced motion use the same stops with direct controls.
   useLayoutEffect(() => {
     const parent = section.current!,
-      room = stage.current!
+      room = stage.current!,
+      slides = carousel.current!
     const panel = room.parentElement!
+    let carouselWidth = slides.clientWidth
     function sync() {
+      if (slides.clientWidth) return
       const span = parent.clientHeight - panel.offsetHeight
       if (span < 2) {
         room.dataset.position = room.dataset.stop || '0'
         return
       }
       const distance = 76 - parent.getBoundingClientRect().top
-      const x = Math.max(0, Math.min(last, (last * distance) / span))
-      const local = Math.min(1, Math.max(0, ((x % 1) - 0.19) / 0.62))
-      const position = Math.floor(x) + local * local * (3 - 2 * local)
+      const position = Math.max(0, Math.min(last, (last * distance) / span))
       room.dataset.position = String(position)
       setSelected(Math.round(position))
     }
     function measure() {
       parent.classList.toggle('unpinned', panel.offsetHeight > window.innerHeight - 74)
+      const width = slides.clientWidth
+      if (width && width !== carouselWidth) {
+        const stop = Number(room.dataset.stop)
+        slides.scrollTo({ left: stop * width, behavior: 'instant' })
+        room.dataset.position = String(stop)
+      }
+      carouselWidth = width
       sync()
     }
     const observer = new ResizeObserver(measure)
     observer.observe(parent)
     observer.observe(panel)
+    observer.observe(slides)
     window.addEventListener('resize', measure)
     window.addEventListener('scroll', sync, { passive: true })
     sync()
@@ -54,8 +63,25 @@ function Programme({ events, id }: { events: FestivalEvent[]; id: string }) {
     }
   }, [filter, last])
 
+  useLayoutEffect(() => {
+    const strip = index.current!
+    const active = strip.querySelector('[aria-pressed="true"]')?.getBoundingClientRect()
+    if (!active) return
+    const bounds = strip.getBoundingClientRect()
+    if (active.left < bounds.left) strip.scrollLeft += active.left - bounds.left
+    else if (active.right > bounds.right) strip.scrollLeft += active.right - bounds.right
+  }, [current, filter])
+
   function select(target: number) {
     const i = Math.max(0, Math.min(last, target))
+    const slides = carousel.current!
+    if (slides.clientWidth) {
+      slides.scrollTo({
+        left: slides.clientWidth * i,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      })
+      return
+    }
     const room = stage.current!,
       parent = section.current!
     const span = parent.clientHeight - room.parentElement!.offsetHeight
@@ -87,6 +113,7 @@ function Programme({ events, id }: { events: FestivalEvent[]; id: string }) {
               onChange={(e) => {
                 setFilter(e.target.value)
                 setSelected(0)
+                carousel.current?.scrollTo({ left: 0, behavior: 'instant' })
                 stage.current!.dataset.position = '0'
                 section.current?.scrollIntoView({ behavior: 'instant' })
               }}
@@ -96,7 +123,7 @@ function Programme({ events, id }: { events: FestivalEvent[]; id: string }) {
               ))}
             </select>
           )}
-          <div className="event-index" role="group" aria-label="Choose an event">
+          <div ref={index} className="event-index" role="group" aria-label="Choose an event">
             {visible.map(({ title }, i) => (
               <button
                 key={title}
@@ -121,6 +148,7 @@ function Programme({ events, id }: { events: FestivalEvent[]; id: string }) {
             (start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })
           }
           onTouchEnd={(e) => {
+            if (carousel.current?.clientWidth) return
             const delta = start.current.x - e.changedTouches[0].clientX
             if (
               Math.abs(delta) >
@@ -130,6 +158,23 @@ function Programme({ events, id }: { events: FestivalEvent[]; id: string }) {
           }}
         >
           {event && <Artwork art={event.art} />}
+          <div
+            className="event-carousel"
+            ref={carousel}
+            onScroll={(e) => {
+              const slides = e.currentTarget
+              if (!slides.clientWidth) return
+              const position = Math.max(0, Math.min(last, slides.scrollLeft / slides.clientWidth))
+              stage.current!.dataset.position = String(position)
+              setSelected(Math.round(position))
+            }}
+          >
+            {visible.map(({ title, art }) => (
+              <div className="event-slide" key={title}>
+                <Artwork art={art} />
+              </div>
+            ))}
+          </div>
         </div>
         {event && (
           <article className="event-summary" aria-labelledby={titleId} aria-live="polite">

@@ -573,7 +573,7 @@ h1 sup {
 .hyper-control {
   display: none;
 }
-body:has(.atmosphere .active) .world-stage > :is(img, .artwork) {
+body:has(.atmosphere .active) :is(.world-stage, .event-slide) > :is(img, .artwork) {
   display: none;
 }
 body:has(.atmosphere .active) .hyper-control {
