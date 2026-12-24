@@ -2,22 +2,25 @@ import { Heading } from './Heading'
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import { site, mailto } from '../content'
 import { Perspective } from './Perspective'
-import { DisplayMark, Wordmark } from './Identity'
+import { Wordmark } from './Identity'
 
 export function About({ still }: { still: boolean }) {
   return (
     <section id="about" className="block reveal">
-      <div className="about-layout">
+      <div className="split">
+        <div>
+          <span className="micro label">
+            {site.location} · {site.date}
+          </span>
+          <Heading>About PROXY</Heading>
+          <p>{site.about}</p>
+          <p>{site.intro}</p>
+        </div>
         <Perspective still={still} />
-        <h2 aria-label="About PROXY">
-          <span>About</span>
-          <DisplayMark />
-        </h2>
       </div>
-      <p>
-        {site.about} {site.intro}
-      </p>
-      <div className="about-code" aria-hidden="true" />
+      <dl className="metrics">
+        {site.stats.map(([value,label],i)=><div key={label} style={{animationDelay:i*.1+'s'}}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
     </section>
   )
 }

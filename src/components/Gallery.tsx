@@ -4,54 +4,6 @@ import { site, number } from '../content'
 import { Heading } from './Heading'
 import './gallery.css'
 
-const points = [
-  [22, 245],
-  [102, 167],
-  [220, 51],
-  [381, 20],
-  [705, 44],
-  [846, 212],
-  [913, 302],
-  [804, 477],
-  [667, 511],
-  [435, 538],
-  [271, 500],
-  [122, 402],
-]
-function Lattice() {
-  return (
-    <svg
-      className="lattice"
-      viewBox="0 0 940 560"
-      fill="none"
-      aria-hidden="true"
-      preserveAspectRatio="none"
-    >
-      {points.map(([x, y], i) => (
-        <g key={i}>
-          {[1, 2, 3, 5].map((step, j) => {
-            const [u, v] = points[(i + step) % points.length]
-            return (
-              <line
-                key={step}
-                x1={x}
-                y1={y}
-                x2={u}
-                y2={v}
-                stroke={j % 2 ? '#fba164' : '#d5fffe'}
-                strokeOpacity={j === 3 ? 0.23 : 0.49}
-                pathLength={1}
-                style={{ animationDelay: (i % 4) * 0.11 + 's' }}
-              />
-            )
-          })}
-          <circle cx={x} cy={y} r="3" fill="#ffe0b7" />
-        </g>
-      ))}
-    </svg>
-  )
-}
-
 export function Gallery({ still }: { still: boolean }) {
   const images = site.gallery
   const [index, setIndex] = useState(0)
@@ -113,7 +65,20 @@ export function Gallery({ still }: { still: boolean }) {
         <Heading>Glimpses</Heading>
       </div>
       <div className="archive">
-        <Lattice />
+        {images.length > 1 &&
+          [-1, 1].map((direction) => {
+            const next = (index + images.length + direction) % images.length
+            return (
+              <button
+                key={direction}
+                className={'wing ' + (direction < 0 ? 'left' : 'right')}
+                onClick={() => manual(next)}
+                aria-label={'View photo ' + images[next].caption}
+              >
+                <img key={next} src={images[next].src} alt="" loading="lazy" />
+              </button>
+            )
+          })}
         <div className="photo-index micro">
           {number(index)} / {number(images.length - 1)}
         </div>

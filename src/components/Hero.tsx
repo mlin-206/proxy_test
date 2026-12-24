@@ -1,58 +1,51 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { Title } from "./Identity";
-import { site, number } from "../content";
+import { useEffect, useRef, useState } from 'react'
+import { CalendarDays, MapPin, ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { Wordmark } from './Identity'
+import { site } from '../content'
 
-function Portal({
-  index,
-  still,
-  loading,
-}: {
-  index: number;
-  still: boolean;
-  loading: boolean;
-}) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const mode = useRef(index);
+function Portal({ index, still }: { index: number; still: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [failed, setFailed] = useState(false)
+  const mode = useRef(index)
   useEffect(() => {
-    mode.current = index;
-  }, [index]);
-  const [fallback, setFallback] = useState(false);
+    mode.current = index
+  }, [index])
   useEffect(() => {
-    if (still || loading) return;
-    let cancelled = false;
-    let dispose: (() => void) | undefined;
-    import("../scene/sculpture")
+    if (still || failed) return
+    let cancelled = false
+    let dispose: (() => void) | undefined
+    const el = canvas.current!
+    const lost = () => setFailed(true)
+    el.addEventListener('webglcontextlost', lost)
+    import('../scene/sculpture')
       .then(({ mountScene }) => {
-        if (cancelled || !canvas.current) return;
-        dispose = mountScene(canvas.current, mode);
-        setFallback(!dispose);
+        if (!cancelled && canvas.current) dispose = mountScene(canvas.current, mode)
       })
-      .catch(() => {
-        if (!cancelled) setFallback(true);
-      });
+      .catch(lost)
     return () => {
-      cancelled = true;
-      dispose?.();
-    };
-  }, [still, loading]);
+      cancelled = true
+      el.removeEventListener('webglcontextlost', lost)
+      dispose?.()
+    }
+  }, [still, failed])
   return (
-    <div className="portal" aria-hidden="true">
-      {(still || fallback) && (
-        <img className="still" src={"/portal-" + index + ".webp"} alt="" />
+    <div className="sky" aria-hidden="true">
+      <div className="terrain" />
+      {(still || failed) && (
+        <div className="eclipse" style={{ backgroundImage: 'url(/eclipse-' + index + '.webp)' }} />
       )}
-      {!still && <canvas ref={canvas} />}
+      {!still && !failed && <canvas ref={canvas} />}
     </div>
-  );
+  )
 }
 
-export function Hero({ still, loading }: { still: boolean; loading: boolean }) {
-  const [index, setIndex] = useState(0);
-  const hero = useRef<HTMLElement>(null);
+export function Hero({ still }: { still: boolean }) {
+  const [index, setIndex] = useState(0)
+  const hero = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (still) return;
-    const el = hero.current!;
-    const style = el.style;
+    if (still) return
+    const el = hero.current!
+    const style = el.style
     let travel = 0
     let target = 0
     let frame = 0
@@ -63,45 +56,38 @@ export function Hero({ still, loading }: { still: boolean; loading: boolean }) {
     function draw() {
       travel += (target - travel) * 0.2
       if (Math.abs(target - travel) < 0.001) travel = target
-      style.setProperty("--travel", String(travel));
+      style.setProperty('--travel', String(travel))
       const opacity = Math.max(0, 1 - travel * 3.4)
-      style.setProperty("--opacity", String(Math.max(0, 1 - travel * 1.7)))
-      if (el.inert !== (opacity < 0.02)) el.inert = opacity < 0.02
+      style.setProperty('--opacity', String(Math.min(1, Math.max(0, 1.42 - travel * 2.5))))
+      if (el.inert !== opacity < 0.02) el.inert = opacity < 0.02
       if (travel !== target) frame = requestAnimationFrame(draw)
       else frame = 0
     }
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
       cancelAnimationFrame(frame)
-      el.removeAttribute("style");
-      el.inert = false;
-    };
-  }, [still]);
+      el.removeAttribute('style')
+      el.inert = false
+    }
+  }, [still])
   return (
     <div id="home" className="journey">
       <section ref={hero} className="hero">
-        <div className="dust" aria-hidden="true">
-          {Array.from({ length: 28 }, (_, i) => (
-            <i
-              key={i}
-              style={{
-                left: ((i * 47) % 100) + "%",
-                top: 12 + ((i * 11) % 61) + "%",
-                animationDelay: -i * 1.21 + "s",
-              }}
-            />
-          ))}
-        </div>
-        <Portal loading={loading} index={index} still={still} />
+        <Portal index={index} still={still} />
         <div className="hero-copy">
-          <Title />
+          <h1 aria-label={'PROXY ' + site.edition}>
+            <Wordmark />
+            <sup>{site.edition}</sup>
+          </h1>
           <div className="festival-meta">
+            <CalendarDays />
             {site.date}
             <i />
+            <MapPin />
             {site.location}
           </div>
           <a className="button primary" href="#events">
@@ -109,20 +95,10 @@ export function Hero({ still, loading }: { still: boolean; loading: boolean }) {
           </a>
         </div>
         <div className="hero-controls">
-          <span className="coordinates" aria-hidden="true">
-            <span>10.55° N</span> <span>76.22° E</span>
-          </span>
           <a href="#about" className="scroll-link">
             Scroll to explore <ArrowDown size={16} />
           </a>
-          <div
-            className="switcher"
-            role="group"
-            aria-label="Change portal geometry"
-          >
-            <span aria-live="polite">
-              {number(index)} <b>/</b> <span>03</span>
-            </span>
+          <div className="switcher" role="group" aria-label="Change portal geometry">
             <button
               className="circle"
               aria-label="Previous portal"
@@ -141,5 +117,5 @@ export function Hero({ still, loading }: { still: boolean; loading: boolean }) {
         </div>
       </section>
     </div>
-  );
+  )
 }

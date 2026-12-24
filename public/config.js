@@ -5,7 +5,6 @@ window.PROXY = {
   edition: '3.0',
   date: 'January 2027',
   location: 'GEC Thrissur',
-  tagline: 'National Level CSE Tech Fest',
   about:
     'PROXY is a three-day national technical festival hosted by the Department of Computer Science and Engineering at Government Engineering College, Thrissur.',
   intro:

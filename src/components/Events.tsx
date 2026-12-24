@@ -19,7 +19,9 @@ function moveArtwork(event: PointerEvent<HTMLDivElement>) {
 
 function Sculpture({ art }: { art: FestivalEvent['art'] }) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const scene = useRef<ReturnType<typeof import('../scene/eventObject').mountEventObject> | null>(null)
+  const scene = useRef<ReturnType<typeof import('../scene/eventObject').mountEventObject> | null>(
+    null,
+  )
   const currentArt = useRef(art)
   useEffect(() => {
     currentArt.current = art
@@ -76,7 +78,10 @@ function Dial({ position }: { position: number }) {
           />
         ))}
       </g>
-      <g className="dial-arm" style={{ transform: `rotate(${[-90, 22, 142][position] ?? -90}deg)` }}>
+      <g
+        className="dial-arm"
+        style={{ transform: `rotate(${[-90, 22, 142][position] ?? -90}deg)` }}
+      >
         <circle r="163" stroke="#ffae70" strokeWidth="2" strokeDasharray="110 914" />
         <circle cx="163" r="4" fill="#ffd4a4" />
       </g>
@@ -114,23 +119,23 @@ function Programme({ events }: { events: FestivalEvent[] }) {
           ))}
         </div>
       )}
+      <div className="event-index" role="group" aria-label="Choose an event">
+        {visible.map(({ event: entry, i }) => (
+          <button
+            key={entry.title}
+            aria-pressed={active.i === i}
+            aria-controls={previewId}
+            onClick={() => setSelected(i)}
+          >
+            <span className="micro" aria-hidden="true">
+              {number(i)} / {entry.category}
+            </span>
+            <span>{entry.title}</span>
+          </button>
+        ))}
+      </div>
       <div className="programme-layout">
         <div className="event-instrument">
-          <div className="event-index" role="group" aria-label="Choose an event">
-            {visible.map(({ event: entry, i }) => (
-              <button
-                key={entry.title}
-                aria-pressed={active.i === i}
-                aria-controls={previewId}
-                onClick={() => setSelected(i)}
-              >
-                <span className="micro" aria-hidden="true">
-                  {number(i)}
-                </span>
-                <span>{entry.title}</span>
-              </button>
-            ))}
-          </div>
           <div
             className="event-stage"
             aria-hidden="true"
@@ -203,7 +208,12 @@ export function PreEvents() {
             <span className="micro label">Coming soon</span>
             <Heading>Pre-events</Heading>
             <p>{site.preEventMessage}</p>
-            <a className="button outline" href={site.contact.instagram} target="_blank" rel="noreferrer">
+            <a
+              className="button outline"
+              href={site.contact.instagram}
+              target="_blank"
+              rel="noreferrer"
+            >
               Follow on Instagram <ArrowUpRight size={18} />
             </a>
           </div>

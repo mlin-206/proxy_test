@@ -20,50 +20,46 @@
   margin: 0 auto;
   padding-top: 2.6vw;
 }
-.archive:before {
-  content: '';
-  position: absolute;
-  inset: -30% -30%;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 36% 23% at 73% 45%, #ff782bd9, transparent),
-    radial-gradient(ellipse 47% 42% at 63% 37%, #147a79b8, transparent);
-  transform: rotate(18deg);
+
+.archive {
+  perspective: 1200px;
 }
-.lattice {
+.wing {
   position: absolute;
-  inset: -14% 0 auto;
-  width: 100%;
-  height: 122%;
+  top: 15%;
+  width: 43%;
+  height: 60%;
   z-index: -1;
-  overflow: visible;
+  opacity: 0.5;
+  transition: opacity 0.4s;
 }
-.entered .lattice line {
-  stroke-dasharray: 1;
-  animation: construct 1.5s var(--ease) backwards;
+.wing.left {
+  right: 76%;
+  transform: rotateY(38deg);
 }
-.lattice {
-  animation: shift-frame 13s ease-in-out infinite alternate;
+.wing.right {
+  left: 76%;
+  transform: rotateY(-38deg);
 }
-@keyframes shift-frame {
-  from {
-    transform: perspective(1100px) rotateY(9deg) rotateZ(-4deg);
-  }
-  to {
-    transform: perspective(1100px) rotateY(-11deg) rotateZ(4deg);
-  }
+.wing img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: fade 0.5s;
+}
+.wing:hover {
+  opacity: 1;
 }
 .photo-index {
   position: absolute;
   left: 3%;
-  top: 19%;
+  top: 4%;
   font-size: 12px;
 }
 .gallery {
   display: flex;
   position: relative;
-  border-radius: clamp(12px, 2vw, 28px);
+  box-shadow: 0 15px 80px #000a;
   width: min(63%, 78svh);
   margin: auto;
   aspect-ratio: 1.4;
@@ -200,10 +196,11 @@
     width: 44px;
     height: 44px;
   }
-  .lattice {
-    inset: -10% -11% auto;
-    width: 122%;
-    height: 118%;
+  .wing.left {
+    right: 98%;
+  }
+  .wing.right {
+    left: 98%;
   }
   .filmstrip {
     gap: 4vw;

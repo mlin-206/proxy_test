@@ -141,7 +141,8 @@ export function mountEventObject(canvas: HTMLCanvasElement, art: FestivalEvent['
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
-    restart()
+    cancelAnimationFrame(frameId)
+    draw(performance.now())
   })
   viewport.observe(canvas)
   resize.observe(canvas)

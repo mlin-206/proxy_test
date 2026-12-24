@@ -1,0 +1,427 @@
+.hero {
+  height: 100svh;
+  min-height: 530px;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  mask-image: none;
+  background: #020708;
+}
+.sky,
+.sky > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.terrain {
+  background:
+    linear-gradient(#01080b33, transparent 68%, #0006),
+    url(/valley.webp) center/100% 100%;
+  transform: scale(calc(1 + var(--travel, 0) * 0.58));
+}
+.eclipse {
+  background: center 45% / 225svh 100% no-repeat;
+}
+
+.sky {
+  animation: arrival 1.6s var(--ease);
+}
+@keyframes arrival {
+  from {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+.hero-copy {
+  position: absolute;
+  inset: 46% 0 auto;
+  transform: translateY(-50%);
+  text-align: center;
+  filter: drop-shadow(0 3px 16px #0009);
+}
+h1 {
+  position: relative;
+  width: min(57vw, 94svh);
+  margin: clamp(20px, 3.7svh, 52px) auto;
+  animation: assemble 1.1s var(--ease) both;
+}
+h1 sup {
+  font: 500 min(2.1vw, 3.5svh)/1 Unbounded;
+  position: absolute;
+  top: 0;
+  left: 102%;
+}
+.festival-meta,
+.hero-controls,
+.switcher,
+.scroll-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.hero-controls {
+  font:
+    12px Space,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+.festival-meta {
+  font-size: clamp(15px, 1.22vw, 21px);
+  font-weight: 600;
+  gap: 10px;
+  animation: reveal 1s 0.22s both;
+}
+.festival-meta svg {
+  width: 18px;
+  color: var(--accent);
+}
+.festival-meta i {
+  width: 1px;
+  height: 16px;
+  background: #fff6;
+  margin: 0 10px;
+}
+.hero-copy .button {
+  position: absolute;
+  top: calc(100% + 5svh);
+  left: 50%;
+  translate: -50%;
+  animation: reveal 1s 0.32s backwards;
+  background: #ff792e;
+  height: 56px;
+  padding: 0 29px;
+  box-shadow:
+    inset 0 1px #ffbe91,
+    0 4px 34px #fb64192e;
+}
+.hero-copy .button:hover {
+  background: #ffa567;
+}
+.hero-controls {
+  position: absolute;
+  bottom: 5%;
+  inset-inline: var(--edge);
+  justify-content: flex-end;
+  font-size: 11px;
+  animation: reveal 1s 0.5s backwards;
+}
+.scroll-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.hero-controls {
+  font:
+    12px Space,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+.festival-meta {
+  font-size: clamp(15px, 1.22vw, 21px);
+  font-weight: 600;
+  gap: 10px;
+  animation: reveal 1s 0.22s both;
+}
+.festival-meta svg {
+  width: 18px;
+  color: var(--accent);
+}
+.festival-meta i {
+  width: 1px;
+  height: 16px;
+  background: #fff6;
+  margin: 0 10px;
+}
+.hero-copy .button {
+  position: absolute;
+  top: calc(100% + 5svh);
+  left: 50%;
+  translate: -50%;
+  animation: reveal 1s 0.32s backwards;
+  background: #ff792e;
+  height: 56px;
+  padding: 0 29px;
+  box-shadow:
+    inset 0 1px #ffbe91,
+    0 4px 34px #fb64192e;
+}
+.hero-copy .button:hover {
+  background: #ffa567;
+}
+.hero-controls {
+  position: absolute;
+  bottom: 5%;
+  inset-inline: var(--edge);
+  justify-content: flex-end;
+  font-size: 11px;
+  animation: reveal 1s 0.5s backwards;
+}
+.coordinates {
+  display: grid;
+  gap: 5px;
+  opacity: 1;
+}
+.coordinates span {
+  color: #ff995e;
+}
+.coordinates strong {
+  font: 500 13px Unbounded;
+  letter-spacing: 0.06em;
+}
+.scroll-link {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  padding: 10px;
+  white-space: nowrap;
+}
+.scroll-link svg {
+  color: var(--accent);
+  animation: down 2s infinite;
+}
+.switcher {
+  gap: 10px;
+}
+header:not(.scrolled, .open) {
+  background: linear-gradient(#010809aa, transparent);
+}
+header .button {
+  border-color: var(--accent);
+}
+header .button svg {
+  color: var(--accent);
+}
+@media (max-aspect-ratio: 1/1) {
+  .terrain {
+    background-size:
+      cover,
+      auto 100%;
+  }
+
+  h1 {
+    width: 75vw;
+  }
+  h1 sup {
+    font-size: 3.6vw;
+  }
+}
+@media (max-width: 640px) {
+  .festival-meta {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .festival-meta i {
+    margin: 0 5px;
+  }
+  .festival-meta svg {
+    width: 15px;
+  }
+  .hero-copy .button {
+    height: 48px;
+    font-size: 14px;
+  }
+  .scroll-link {
+    font-size: 0;
+    gap: 0;
+  }
+  .scroll-link svg {
+    height: 22px;
+    width: 22px;
+  }
+
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .hero {
+    min-height: 360px;
+  }
+  .hero-copy {
+    top: 46%;
+  }
+  h1 {
+    margin: 10px auto;
+  }
+  .hero-copy .button {
+    height: 38px;
+    top: calc(100% + 12px);
+  }
+  .hero-controls {
+    bottom: 2%;
+  }
+  .scroll-link {
+    display: none;
+  }
+}
+
+h1 {
+  filter: drop-shadow(0 2px 9px #05070499);
+}
+@media (max-aspect-ratio: 7/10) {
+  .eclipse {
+    height: 140.41vw;
+    top: 45%;
+    translate: 0 -45%;
+    background-size: 316vw 100%;
+    mask-image: linear-gradient(transparent, black 12% 88%, transparent);
+  }
+  h1 sup {
+    left: auto;
+    right: 0;
+    top: -55%;
+    font-size: 3vw;
+  }
+  .terrain {
+    background-size:
+      cover,
+      155% 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero {
+    position: sticky;
+    top: 0;
+  }
+  @supports (animation-timeline: view()) {
+    .block > div:not(.filmstrip, .archive-heading, .programme) {
+      animation: approach linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    @keyframes approach {
+      from {
+        scale: 0.83;
+        translate: 0 3vh;
+        opacity: 0.2;
+      }
+      to {
+        scale: 1;
+        translate: 0;
+        opacity: 1;
+      }
+    }
+  }
+}
+.atmosphere {
+  background: #04090b;
+}
+.atmosphere:before {
+  opacity: 0.16;
+}
+.atmosphere canvas {
+  opacity: 1;
+}
+.block {
+  padding-block: clamp(64px, 8vw, 148px);
+}
+.block + .block:before {
+  background: linear-gradient(90deg, transparent, #ffc39950, transparent);
+}
+#about .perspective {
+  background: radial-gradient(ellipse closest-side, #ff732522, transparent);
+}
+#events > h2,
+.archive-heading h2,
+#contact h2,
+.block h2 {
+  font-size: clamp(30px, 5vw, 86px);
+  font-weight: 570;
+  letter-spacing: -0.055em;
+}
+#events > h2,
+.archive-heading {
+  text-align: center;
+}
+.archive-heading > span {
+  color: var(--accent);
+  text-transform: uppercase;
+  font: 11px Space;
+  letter-spacing: 0.14em;
+}
+#events .event-summary .button {
+  background: var(--accent);
+}
+#events .event-copy dl {
+  background: none;
+  border: none;
+  padding: 0;
+}
+#events .event-stage {
+  background: radial-gradient(closest-side, #f6782d30, transparent);
+}
+#sponsors .section-head {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.partners {
+  border: none;
+  margin: 3vw 0 0;
+}
+.partners img:hover {
+  filter: none;
+}
+.contact-grid form,
+.contact-grid aside {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  border-top: var(--line);
+  padding-inline: 0;
+}
+.contact-grid {
+  gap: 6vw;
+}
+.closing {
+  background:
+    linear-gradient(#04090b00, #0005),
+    url(/valley.webp) center bottom/cover;
+  mask-image: linear-gradient(transparent, black 34%);
+}
+footer {
+  padding-top: 22vw;
+}
+footer .wordmark {
+  width: 100%;
+}
+@media (max-width: 740px) {
+  .contact-grid {
+    gap: 32px;
+  }
+  .closing {
+    padding-top: 20vw;
+  }
+  #about p {
+    margin-top: 16px;
+  }
+}
+.perspective {
+  width:48%;aspect-ratio:1.15;position:relative;display:grid;place-items:center;
+}
+.perspective img {width:100%;pointer-events:none}
+.hyper-control {display:none}
+body:has(.atmosphere .active) .perspective img {visibility:hidden}
+body:has(.atmosphere .active) .hyper-control {
+  display:flex;position:absolute;inset:0;align-items:end;justify-content:center;
+  gap:9px;cursor:grab;touch-action:pan-y;color:#ffcaa7;
+}
+.hyper-control:active{cursor:grabbing}
+.metrics{display:flex;flex-wrap:wrap;margin:6vw 0 0;gap:28px 14px;justify-content:space-between}
+.metrics div{display:flex;flex-direction:column-reverse;gap:10px}
+.entered .metrics div{animation:reveal .7s var(--ease) backwards}
+.metrics dd{font:500 clamp(20px,2.6vw,46px) Unbounded;color:#ff985e}
+.metrics dt{font:12px Space;text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:740px){
+.perspective{width:100%;aspect-ratio:1}
+.metrics div{width:46%}
+.metrics dt{font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+.hero h1 path {transform-box:fill-box; transform-origin:center;animation:land 1.45s var(--ease) backwards}
+.hero h1 path:nth-child(2),.hero h1 path:nth-child(4){animation-delay:.09s}
+.hero h1 path:nth-child(3){animation-delay:.18s}
+@keyframes land{from{opacity:0;transform:perspective(500px) translateZ(250px) rotateX(90deg)}}
+}

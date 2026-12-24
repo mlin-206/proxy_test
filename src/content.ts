@@ -11,7 +11,6 @@ interface Content {
   edition: string
   date: string
   location: string
-  tagline: string
   about: string
   intro: string
   stats: [string, string][]

@@ -192,180 +192,12 @@ header .button {
   display: none;
 }
 
-.hero {
-  height: 100vh;
-  height: 100svh;
-  min-height: 620px;
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-  background: #04171b;
-  --center: 46%;
-}
-.hero::before,
-.hero::after,
-.portal,
-.portal canvas,
-.still {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  width: 100%;
-  height: 100%;
-}
-.portal {
-  z-index: -4;
-}
-.hero::before {
-  content: '';
-  z-index: -3;
-  background:
-    linear-gradient(#010d11bd, transparent 23%, transparent 77%, #021416b3),
-    radial-gradient(ellipse 44% 38% at center, #020d10a6, transparent);
-}
-.hero::after {
-  content: '';
-  z-index: -2;
-  background: url(/nebula.webp) center/cover;
-  opacity: 0.22;
-  mix-blend-mode: screen;
-}
-.hero-copy {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--center) - 1%);
-  transform: translate(-50%, -50%);
-  text-align: center;
-  width: 100%;
-}
-.eyebrow,
-.festival-meta,
-.hero-controls,
 .micro {
   font:
     400 12px/1.6 Space,
     monospace;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-.eyebrow,
-.festival-meta {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 18px;
-  text-shadow: 0 1px 10px #000;
-}
-.eyebrow {
-  letter-spacing: 0.26em;
-  margin-bottom: clamp(22px, 3.6svh, 48px);
-  animation: reveal 1s 0.22s both;
-}
-.eyebrow::before,
-.eyebrow::after {
-  content: '';
-  height: 1px;
-  width: 38px;
-  background: var(--accent);
-}
-h1 {
-  position: relative;
-  width: min(58vw, 103svh);
-  margin: auto;
-  filter: drop-shadow(0 4px 16px #001010c9);
-}
-.wordmark {
-  width: 100%;
-}
-h1 .wordmark path {
-  animation: assemble 1.15s var(--ease) both;
-  transform-origin: center;
-  transform-box: fill-box;
-  backface-visibility: hidden;
-}
-h1 .wordmark path:nth-child(2) {
-  animation-delay: 0.07s;
-}
-h1 .wordmark path:nth-child(3) {
-  animation-delay: 0.14s;
-}
-h1 .wordmark path:nth-child(4) {
-  animation-delay: 0.21s;
-}
-h1 .wordmark path:nth-child(5) {
-  animation-delay: 0.28s;
-}
-h1 sup {
-  position: absolute;
-  left: 101%;
-  text-shadow: 0 2px 12px #000;
-  top: -17%;
-  font: 480 min(2.35vw, 4.1svh)/1 Unbounded;
-  color: var(--accent);
-  letter-spacing: -0.06em;
-  animation: reveal 1s 0.55s both;
-}
-.festival-meta {
-  margin-top: clamp(22px, 3.55svh, 48px);
-  font-size: clamp(12px, 1vw, 17px);
-  animation: reveal 1s 0.42s both;
-}
-.festival-meta i {
-  height: 6px;
-  width: 6px;
-  transform: rotate(45deg);
-  background: var(--accent);
-}
-.hero-copy .button {
-  position: absolute;
-  top: calc(100% + clamp(25px, 4.1svh, 58px));
-  left: 50%;
-  translate: -50%;
-  animation: reveal 1s 0.6s backwards;
-}
-.hero-controls {
-  position: absolute;
-  bottom: 4.7%;
-  left: var(--edge);
-  right: var(--edge);
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  letter-spacing: 0.12em;
-  font-size: 11px;
-  animation: fade 1s 0.65s backwards;
-}
-.scroll-link,
-.switcher {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-.scroll-link {
-  flex-direction: column;
-  gap: 7px;
-  font-size: 10px;
-  letter-spacing: 0.19em;
-}
-.scroll-link svg {
-  animation: down 2s infinite;
-  color: var(--accent);
-}
-.switcher {
-  justify-self: end;
-  gap: 10px;
-  font-size: 13px;
-}
-.switcher > span {
-  margin-right: 12px;
-  white-space: nowrap;
-}
-.switcher b {
-  color: var(--accent);
-  margin: 0 4px;
-}
-.switcher span span {
-  color: #a5bab9;
 }
 @keyframes fade {
   from {
@@ -423,28 +255,6 @@ h1 sup {
   nav a[aria-current]::before {
     left: 0;
   }
-  .hero {
-  }
-  h1 {
-    width: 72vw;
-  }
-  h1 sup {
-    font-size: 3vw;
-  }
-}
-@media (max-aspect-ratio: 4/5) {
-  .hero {
-    --center: 45%;
-  }
-  h1 {
-    width: 80vw;
-  }
-  .hero::before {
-    background: linear-gradient(#03191d 9%, transparent 25%, transparent 74%, #020d11ed);
-  }
-  .hero-copy .button {
-    top: calc(100% + 6vw);
-  }
 }
 @media (max-width: 640px) {
   .brand {
@@ -475,72 +285,6 @@ h1 sup {
   .menu-button {
     height: 38px;
     width: 38px;
-  }
-  .hero {
-    --center: 45%;
-  }
-  .hero-copy h1 {
-    width: 80vw;
-    left: -2vw;
-  }
-  .hero-copy sup {
-    top: -44%;
-    font-size: 3.8vw;
-    filter: drop-shadow(0 0 3px #000);
-  }
-  .hero-copy .button {
-    font-size: 14px;
-    height: 48px;
-    top: calc(100% + 37vw);
-  }
-  .festival-meta,
-  .eyebrow {
-    gap: 10px;
-    letter-spacing: 0.13em;
-    font-size: clamp(9px, 2.7vw, 12px);
-  }
-  .eyebrow {
-    margin-bottom: 6vw;
-  }
-  .eyebrow::before,
-  .eyebrow::after {
-    width: 20px;
-  }
-  .festival-meta {
-    margin-top: 6vw;
-  }
-  .scroll-link {
-    display: none;
-  }
-  .hero-controls {
-    grid-template-columns: 1fr auto;
-    font-size: 10px;
-    bottom: 4%;
-  }
-  .switcher {
-    gap: 7px;
-    font-size: 11px;
-  }
-  .switcher > span {
-    margin-right: 4px;
-  }
-  .switcher b {
-    margin: 0;
-  }
-}
-@media (max-height: 720px) and (max-width: 640px) {
-  .hero-copy .button {
-    top: calc(100% + 20svh);
-  }
-}
-@media (max-height: 620px) and (min-width: 641px) {
-  .hero {
-  }
-  header {
-    height: 76px;
-  }
-  h1 {
-    width: min(64vw, 620px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -805,41 +549,6 @@ footer .micro {
   }
 }
 
-.dust {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-}
-.dust i {
-  position: absolute;
-  height: 2px;
-  width: 2px;
-  background: #ffcca6;
-  border-radius: 50%;
-  box-shadow: 0 0 6px #ff9d55;
-  opacity: 0.65;
-  animation: drift 11s linear infinite;
-}
-.dust i:nth-child(4n) {
-  background: #f97423;
-  width: 3px;
-  height: 3px;
-}
-@keyframes drift {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  35%,
-  70% {
-    opacity: 0.7;
-  }
-  to {
-    transform: translate(18px, -62px);
-  }
-}
-
 @media (max-width: 365px) {
   :root {
     --edge: 16px;
@@ -850,47 +559,8 @@ footer .micro {
   header .button {
     padding: 0 12px;
   }
-  .switcher {
-    gap: 5px;
-  }
-  .hero-controls {
-    font-size: 9px;
-  }
-  .hero-copy sup {
-    font-size: 4vw;
-  }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  .hero {
-    min-height: 360px;
-    --center: 48%;
-  }
-  .hero-copy h1 {
-    width: min(60vw, 100svh);
-  }
-  .eyebrow,
-  .festival-meta {
-    font-size: 10px;
-  }
-  .eyebrow {
-    margin-bottom: 12px;
-  }
-  .festival-meta {
-    margin-top: 12px;
-  }
-  .hero-copy .button {
-    top: calc(100% + 16px);
-    height: 40px;
-    font-size: 13px;
-    padding-inline: 18px;
-  }
-  .hero-controls {
-    bottom: 3%;
-    grid-template-columns: 1fr 1fr;
-  }
-  .scroll-link {
-    display: none;
-  }
   header,
   header.open,
   header.scrolled {

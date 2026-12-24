@@ -1,156 +1,150 @@
-import * as THREE from 'three'
+import * as T from 'three'
 
-// A continuous, fluted tunnel built from cross sections perpendicular
-// to the camera. The ridges twist at different speeds with depth.
-const vertexShader = `
-uniform float time,travel;
-uniform vec3 mode;
-uniform vec2 pointer;
-varying vec3 pos;
-varying vec2 coord;
-void main(){
-  float a=uv.x*6.283185307;
-  float z=uv.y;
-  float t=time*.28;
-  float b=a+z*1.8+.15*sin(t)+travel;
-  vec3 frequencies=vec3(2.,3.,5.)*b;
-  vec3 radii=.18*sin(frequencies+t*.26)+.088*cos(frequencies+b-t*.58);
-  float r=1.+dot(mode,radii);
-  r+=.09*sin(z*13.+a*2.+t)+.04*sin(a*4.-z*23.+t);
-  vec2 xy=vec2(cos(a),sin(a))*r;
-  xy+=.13*vec2(sin(z*7.+t),cos(z*8.+t));
-  xy+=pointer*(z-.22);
-  xy.x*=1.36;
-  vec3 p=vec3(xy,-.4-z*6.);
-  pos=(modelViewMatrix*vec4(p,1.)).xyz;
-  coord=vec2(a,z);
-  gl_Position=projectionMatrix*vec4(pos,1.);
-}`
+// The disk is sampled in polar coordinates. Bend the far side around the
+// silhouette so both edges of the accretion disk remain visible.
 const fragmentShader = `
-varying vec3 pos;
+uniform float time, ratio, radius, phase, zoom;
+uniform vec2 mouse;
 varying vec2 coord;
-uniform float time,travel;
-float line(float x,float w){return exp(-abs(x)/w);}
 float hash(vec2 p){
-  vec3 p3=fract(vec3(p.xyx)*.1031);
-  p3+=dot(p3,p3.yzx+33.33);
-  return fract((p3.x+p3.y)*p3.z);
+  vec3 q=fract(p.xyx*.1031);
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
+float noise(vec2 p){
+  vec2 i=floor(p), f=fract(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+             mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+float filaments(float d,float a){
+  vec2 p=vec2(d*26.,a*2.+time*.14+d*5.);
+  return .41*noise(p)+.29*noise(p*3.1)+.19*noise(p*7.)+.11*noise(p*18.);
 }
 void main(){
-  vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
-  vec3 v=normalize(-pos);
-  float z=coord.y;
-  float a=coord.x;
-  float t=time*.22;
-  float phase=2.*a+z*11.+.58*sin(3.*a+z*16.+t)+t+travel;
-  float relief=sin(phase);
-  float hot=smoothstep(-.1,.95,relief);
-  float shine=dot(n,v);
-  float ridge=clamp(.07+.73*pow(1.-abs(shine),1.4)+.52*hot,0.,1.);
-  float angle=cos(a*2.+z*7.-t*.54);
-  vec3 teal=vec3(.018,.39,.415);
-  vec3 amber=vec3(1.,.276,.026);
-  vec3 ivory=vec3(1.,.88,.61);
-  vec3 c=vec3(.01,.065,.078)+teal*(ridge*.64+.22*cos(phase*2.));
-  c+=mix(teal,amber,hot)*ridge*ridge;
-  c+=amber*hot*(.18+.46*line(shine,.29));
-  c+=ivory*line(shine,.052)*.9;
-  c+=mix(teal,amber,hot)*line(shine,.11)*.39;
-  float threads=z*204.+3.*sin(a*4.+t)+t;
-  float strand=1.-smoothstep(.02,.02+fwidth(threads),abs(fract(threads)-.5));
-  c+=mix(teal,ivory,hot)*strand*.16*smoothstep(.15,.86,ridge);
-  c+=line(fract(threads*.069)-.5,.016)*vec3(.4,.68,.58)*.22;
-  float depth=1.-smoothstep(.26+angle*.12,.96,z);
-  c=mix(vec3(.008,.042,.053),max(c,vec3(.008,.043,.054)),depth);
-  c*=vec3(.99,.91,.91);
-  c+=(hash(gl_FragCoord.xy)-.5)*(.05+.125*c);
-  gl_FragColor=vec4(c,1.);
+  vec2 p=(coord-vec2(.5,.55))*vec2(ratio,1.)/radius/zoom-mouse*.045;
+  float angle=.27+mouse.x*.07+.52*phase;
+  p=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*p;
+  float a=atan(p.y,p.x);
+  float r=length(p);
+  float warp=.12*sin(phase*1.57)*sin(3.*a+time*.24)+.20*sin(phase*.785)*cos(4.*a-time*.17);
+  float d=r-1.+warp;
+  float grain=hash(gl_FragCoord.xy);
+  float n=filaments(d,a);
+  float glow=.041/(abs(d+.01*(n-.5))+.018);
+  glow*=.33+1.6*n*n+.27*sin(a*3.+time*.32);
+  glow*=smoothstep(-.14,.01,d);
+  glow+=.24*exp(-abs(d)*3.)*n;
+  float y=p.y+.115+mouse.y*.04;
+  float h=abs(y)/(.09+.068*abs(p.x));
+  float streak=filaments(h*.42,p.x*.5);
+  float disc=(.065/(h+.042)+.27*exp(-h))*pow(streak*2.,2.);
+  disc*=smoothstep(.84,1.29,abs(p.x))*exp(-max(abs(p.x)-1.3,0.)*.75);
+  float light=(disc+glow)*(1.+.17*grain);
+  vec3 fire=vec3(1.65,.54,.14)*light+vec3(.3,.52,.48)*pow(light,2.);
+  fire=mix(fire,fire.bgr, .87*smoothstep(0.,1.,phase)*(1.-smoothstep(1.,2.,phase)));
+  float alpha=max(1.-smoothstep(-.01,.025,d),min(1.,light*1.85));
+  gl_FragColor=vec4((fire+vec3(.004,.011,.014))/max(.01,alpha),alpha);
 }`
 
-export function mountScene(canvas: HTMLCanvasElement, selection: { current: number }) {
-  const context = canvas.getContext('webgl2', { alpha: false, antialias: true })
-  if (!context) return
-  const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: false, antialias: true })
-  renderer.setClearColor(0x020b0e)
-  const scene = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 18)
-  const modes = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)]
+export function mountScene(canvas: HTMLCanvasElement, mode: { current: number }) {
+  const renderer = new T.WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: false })
+  const scene = new T.Scene()
+  const camera = new T.PerspectiveCamera(50, 1, 0.1, 50)
+  camera.position.z = 5
   const uniforms = {
-    pointer: { value: new THREE.Vector2() },
     time: { value: 0 },
-    travel: { value: 0 },
-    mode: { value: modes[selection.current].clone() },
+    ratio: { value: 1 },
+    radius: { value: 0.29 },
+    phase: { value: 0 },
+    zoom: { value: 1 },
+    mouse: { value: new T.Vector2() },
   }
-  const material = new THREE.ShaderMaterial({
-    vertexShader,
-    fragmentShader,
-    uniforms,
-    side: THREE.DoubleSide,
-  })
-  const geometry = new THREE.PlaneGeometry(1, 1, 256, 160)
-  const mesh = new THREE.Mesh(geometry, material)
-  mesh.frustumCulled = false
-  scene.add(mesh)
-  const hero = canvas.closest('section')!
-  const target = new THREE.Vector2()
-  let frame = 0,
-    last = 0,
-    slowFrames = 0,
-    pixels = 1600000
+  const disk = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms,
+      fragmentShader,
+      depthWrite: false,
+      vertexShader: `varying vec2 coord;
+    void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+    }),
+  )
+  scene.add(disk)
+
+  // A Clifford torus rotated in the XW plane, then projected into 3D.
+  const count = 4200
+  const points = new T.BufferGeometry()
+  const source = new Float32Array(count * 4)
+  for (let i = 0; i < count; i++) {
+    const u = Math.random() * Math.PI * 2,
+      v = Math.random() * Math.PI * 2
+    source.set([Math.cos(u), Math.sin(u), Math.cos(v), Math.sin(v)], i * 4)
+  }
+  const position = new T.BufferAttribute(new Float32Array(count * 3), 3)
+  points.setAttribute('position', position)
+  const field = new T.Points(
+    points,
+    new T.PointsMaterial({
+      color: 0xffae68,
+      size: 0.009,
+      transparent: true,
+      opacity: 0.76,
+      blending: T.AdditiveBlending,
+    }),
+  )
+  field.frustumCulled = false
+  scene.add(field)
+  const pointer = new T.Vector2()
   function move(e: PointerEvent) {
-    target.set(e.clientX / innerWidth - 0.5, 0.5 - e.clientY / innerHeight)
-  }
-  function render(now: number) {
-    frame = requestAnimationFrame(render)
-    const dt = Math.min((now - last) * 0.001, 0.1)
-    if (dt < 0.016) return
-    last = now
-    // Reduce fill cost on slower devices while keeping native CSS dimensions.
-    slowFrames = dt > 0.052 ? slowFrames + 1 : 0
-    if (slowFrames >= 9 && pixels > 480000) {
-      pixels *= 0.6
-      slowFrames = 0
-      resize()
-    }
-    const scroll = Math.max(0, Math.min(window.scrollY / hero.offsetHeight, 1))
-    uniforms.mode.value.lerp(modes[selection.current], dt * 4)
-    uniforms.time.value += dt
-    uniforms.travel.value = scroll * 1.35
-    uniforms.pointer.value.lerp(target, dt * 4)
-    const p = uniforms.pointer.value
-    camera.position.set(p.x * 0.36, p.y * 0.36, -scroll * 3.85)
-    mesh.rotation.z = scroll * 1.8 + 0.36 * Math.exp(-uniforms.time.value * 2)
-    renderer.render(scene, camera)
+    pointer.set(e.clientX / innerWidth - 0.5, 0.5 - e.clientY / innerHeight)
   }
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
-    const dpr = Math.min(devicePixelRatio, 1.5, Math.sqrt(pixels / (w * h)))
-    renderer.setSize(Math.round(w * dpr), Math.round(h * dpr), false)
-    camera.aspect = w / h
-    camera.fov = 58
+    const scale = Math.min(1.5, devicePixelRatio, Math.sqrt(1800000 / (w * h)))
+    renderer.setSize(w * scale, h * scale, false)
+    uniforms.ratio.value = camera.aspect = w / h
+    uniforms.radius.value = Math.min(0.292, (0.41 * w) / h)
     camera.updateProjectionMatrix()
-    mesh.scale.x = Math.max(0.42, camera.aspect / 1.72)
   }
-  const sizing = new ResizeObserver(resize)
-  sizing.observe(canvas)
-  const visible = new IntersectionObserver(([entry]) => {
-    cancelAnimationFrame(frame)
-    if (entry.isIntersecting) {
-      last = performance.now()
-      frame = requestAnimationFrame(render)
-    }
-  })
+  const observer = new ResizeObserver(resize)
+  observer.observe(canvas)
+  window.addEventListener('pointermove', move)
   resize()
-  visible.observe(hero)
-  hero.addEventListener('pointermove', move)
+  let last = 0
+  renderer.setAnimationLoop((now) => {
+    if (document.hidden || scrollY > canvas.clientHeight || now - last < 22) return
+    last = now
+    const t = now * 0.001,
+      travel = scrollY / canvas.clientHeight
+    uniforms.time.value = t
+    uniforms.zoom.value = 1 + travel * travel * 12
+    uniforms.phase.value += (mode.current - uniforms.phase.value) * 0.065
+    uniforms.mouse.value.lerp(pointer, 0.045)
+    const angle = t * 0.12 + uniforms.phase.value + travel * 4
+    const c = Math.cos(angle),
+      s = Math.sin(angle)
+    for (let i = 0; i < count; i++) {
+      const j = i * 4,
+        x = source[j],
+        w = source[j + 3]
+      const k = 3.5 / (1.75 - x * s - w * c)
+      position.setXYZ(i, k * (x * c - w * s), k * source[j + 1], k * source[j + 2])
+    }
+    position.needsUpdate = true
+    field.rotation.set(0.35 + uniforms.mouse.value.y, 0.25 + uniforms.mouse.value.x, t * 0.04)
+    camera.position.z = 5 - travel * 4
+    renderer.render(scene, camera)
+  })
   return () => {
-    cancelAnimationFrame(frame)
-    sizing.disconnect()
-    visible.disconnect()
-    hero.removeEventListener('pointermove', move)
-    geometry.dispose()
-    material.dispose()
+    observer.disconnect()
+    window.removeEventListener('pointermove', move)
+    renderer.setAnimationLoop(null)
+    points.dispose()
+    field.material.dispose()
+    disk.geometry.dispose()
+    disk.material.dispose()
     renderer.dispose()
   }
 }
