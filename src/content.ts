@@ -14,7 +14,7 @@ interface Content {
   intro: string
   stats: [string, string][]
   events: FestivalEvent[]
-  gallery: { src: string; caption: string }[]
+  gallery: { src: string; caption: string; preview?: string; thumbnail?: string }[]
   preEvents: FestivalEvent[]
   preEventMessage: string
   sponsorHeading: string

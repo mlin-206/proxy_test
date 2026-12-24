@@ -9,7 +9,7 @@ Edit **public/config.js** for the festival edition, month, venue, copy, statisti
 - Add or duplicate event objects. Categories and filters come from the entries. Each title should be unique. Keep each description to one short sentence.
 - Paste a registration form URL into each `registrationUrl` to enable direct registration. An empty URL offers an email enquiry. The site does not collect registrations or send messages.
 - Add events to `preEvents` in the same format to replace the coming-soon panel.
-- Place local pictures in `public/gallery/` and transparent logos in `public/partners/`. Use paths starting with `/gallery/` and `/partners/`. Use captions that describe the photographs.
+- Place local pictures in `public/gallery/` and transparent logos in `public/partners/`. Use paths starting with `/gallery/` and `/partners/`. Use captions that describe the photographs. Gallery entries can include a smaller `preview` for phones and a square `thumbnail` for the filmstrip. The photo viewer uses the original `src`.
 - Confirm the date, registration links, programme and contacts before publication. The supplied designs disagree on days in January 2027. The team contacts come from the events brochure. The sponsor list is historical.
 
 ## Visuals and motion

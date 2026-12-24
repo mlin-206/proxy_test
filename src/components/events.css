@@ -104,12 +104,12 @@
   pointer-events: none;
 }
 @media (min-width: 901px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
-  .showcase:not(.unpinned):after {
+  html:not(.static-scenes) .showcase:not(.unpinned):after {
     content: '';
     display: block;
     height: calc(var(--stops) * 120svh);
   }
-  .showcase:not(.unpinned) .exhibit {
+  html:not(.static-scenes) .showcase:not(.unpinned) .exhibit {
     position: sticky;
     top: 76px;
     min-height: calc(100svh - 76px);

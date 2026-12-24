@@ -7,51 +7,9 @@ import {
 } from "lucide-react";
 import { Wordmark } from "./Identity";
 import { site } from "../content";
-
-function Opening({ ready }: { ready: boolean }) {
-  const [arrived, setArrived] = useState(false);
-  const [done, finish] = useState(false);
-  useEffect(() => {
-    // Leave the portal immediately on interaction, even on slow networks.
-    const skip = () => finish(true);
-    const limit = window.setTimeout(skip, 5500);
-    window.addEventListener("scroll", skip, { once: true });
-    window.addEventListener("keydown", skip, { once: true });
-    return () => {
-      clearTimeout(limit);
-      window.removeEventListener("scroll", skip);
-      window.removeEventListener("keydown", skip);
-    };
-  }, []);
-  if (done) return null;
-  return (
-    <div
-      className={"opening" + (ready && arrived ? " crossing-over" : "")}
-      role="status"
-      onClick={() => finish(true)}
-      onAnimationEnd={(event) => {
-        if (event.animationName === "approach-portal") setArrived(true);
-        if (event.animationName === "through-portal") finish(true);
-      }}
-    >
-      <div className="aperture" aria-hidden="true">
-        <div className="tunnel">
-          {Array.from({ length: 32 }, (_, i) => (
-            <i key={i} style={{ animationDelay: -i / 8 + "s" }} />
-          ))}
-        </div>
-        <img src="/mark.svg" alt="" />
-      </div>
-      <span className="micro">Entering the fourth dimension</span>
-    </div>
-  );
-}
+import { afterOpening } from "../opening";
 
 export function Hero({ still }: { still: boolean }) {
-  const [showOpening] = useState(
-    () => !still && !location.hash && !window.scrollY,
-  );
-  const [ready, setReady] = useState(false);
   const hero = useRef<HTMLElement>(null);
   const ride = useRef(0);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -61,26 +19,33 @@ export function Hero({ still }: { still: boolean }) {
     const el = hero.current!;
     const surface = canvas.current!;
     const about = document.getElementById("about")!;
+    const frame = el.parentElement!;
+    frame.classList.remove("flat");
     let stopped = false;
     let dispose: (() => void) | undefined;
     function fallback() {
       if (stopped) return;
-      setReady(true);
       el.classList.remove("ready");
-      el.parentElement!.classList.add("flat");
+      frame.classList.add("flat");
       dispose?.();
       dispose = undefined;
     }
     surface.addEventListener("webglcontextlost", fallback);
-    import("../scene/crossing")
-      .then(({ crossing }) => {
-        if (!stopped)
-          dispose = crossing(surface, about, journey.current, () => {
-            el.classList.add("ready");
-            setReady(true);
-          });
-      })
-      .catch(fallback);
+    const nearHero = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      nearHero.disconnect();
+      // Fetch code during the opening and create the context after it clears.
+      Promise.all([import("../scene/crossing"), afterOpening()])
+        .then(([{ crossing }]) => {
+          if (!stopped)
+            dispose = crossing(surface, about, journey.current, () => {
+              el.classList.add("ready");
+            });
+        })
+        .catch(fallback);
+    }, { rootMargin: "160px" });
+    nearHero.observe(el);
+    nearHero.observe(about);
 
     function interrupt() {
       cancelAnimationFrame(ride.current);
@@ -89,31 +54,37 @@ export function Hero({ still }: { still: boolean }) {
     inputs.forEach((type) =>
       window.addEventListener(type, interrupt, { passive: true }),
     );
+    let renderedProgress = -1;
+    let start = 0;
+    let distance = 1;
+    let pinned = false;
     function update() {
-      const frame = el.parentElement!;
-      const top = frame.getBoundingClientRect().top;
-      const distance = about.getBoundingClientRect().top - top - 76;
-      const p = Math.min(
-        1,
-        Math.max(
-          0,
-          -top / Math.max(1, distance),
-        ),
-      );
+      const p = Math.min(1, Math.max(0, (scrollY - start) / distance));
+      const inert = p > 0.2 && pinned;
+      if (el.inert !== inert) el.inert = inert;
+      if (renderedProgress === p) return;
+      renderedProgress = p;
       journey.current.progress = p;
       el.style.setProperty("--travel", String(p));
       el.style.setProperty("--push", String(Math.min(1, p * 2.75)));
-      el.inert = p > 0.2 && frame.offsetHeight > el.offsetHeight;
     }
-    const observer = new ResizeObserver(update);
-    observer.observe(el.parentElement!);
+    function measure() {
+      const top = frame.getBoundingClientRect().top;
+      start = scrollY + top;
+      distance = Math.max(1, about.getBoundingClientRect().top - top - 76);
+      pinned = frame.offsetHeight > el.offsetHeight;
+      update();
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
     observer.observe(about);
-    update();
+    measure();
     window.addEventListener("scroll", update, { passive: true });
     return () => {
       interrupt();
       inputs.forEach((type) => window.removeEventListener(type, interrupt));
       stopped = true;
+      nearHero.disconnect();
       observer.disconnect();
       surface.removeEventListener("webglcontextlost", fallback);
       window.removeEventListener("scroll", update);
@@ -164,8 +135,7 @@ export function Hero({ still }: { still: boolean }) {
   return (
     <>
       {!still && <canvas className="crossing" ref={canvas} aria-hidden="true" />}
-      <div id="home" className="journey">
-        {showOpening && !still && <Opening ready={ready} />}
+      <div id="home" className={still ? "journey flat" : "journey"}>
         <section ref={hero} className="hero" aria-label="PROXY CSE">
           <div className="vista" aria-hidden="true">
             <div className="threshold-backdrop" />

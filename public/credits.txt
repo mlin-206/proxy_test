@@ -6,4 +6,4 @@ https://creativecommons.org/licenses/by/4.0/
 https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CesiumMan
 
 The site modifies the mesh proportions and silhouette material at runtime.
-The model file includes a Cesium logo, © 2015 Cesium. It is not displayed.
+The unused source texture, which contains a Cesium logo © 2015 Cesium, is omitted from the site model.

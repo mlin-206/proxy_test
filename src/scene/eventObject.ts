@@ -3,8 +3,7 @@ import type { FestivalEvent } from '../content'
 
 // Sample a virtual studio on a sphere. The bright strips give the bevels a
 // readable reflection without an environment-map bake on the visitor's GPU.
-function studioReflection() {
-  const size = 160
+function studioReflection(size: number) {
   const pixels = new Uint8Array(size * size * 4)
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -31,8 +30,8 @@ function studioReflection() {
   return texture
 }
 
-export function exhibition() {
-  const reflection = studioReflection()
+export function exhibition(compact: boolean) {
+  const reflection = studioReflection(compact ? 96 : 160)
   const metal = (color: string) => new THREE.MeshMatcapMaterial({ color, matcap: reflection })
   const bronze = metal('#ff862e')
   const silver = metal('#ccede3')
@@ -62,12 +61,12 @@ export function exhibition() {
     const object = new THREE.Group()
     const knot =
       shape === 'wave' || shape === 'knot'
-        ? new THREE.TorusKnotGeometry(1.06, 0.25, 144, 6, 2, 3)
+        ? new THREE.TorusKnotGeometry(1.06, 0.25, compact ? 88 : 144, 6, 2, 3)
         : undefined
     if (knot) {
       object.add(new THREE.Mesh(knot, bronze))
       const wire = new THREE.Mesh(
-        new THREE.TorusKnotGeometry(1.06, 0.268, 112, 6, 2, 3),
+        new THREE.TorusKnotGeometry(1.06, 0.268, compact ? 72 : 112, 6, 2, 3),
         new THREE.MeshBasicMaterial({ color: '#f8d7a2', wireframe: true }),
       )
       object.add(wire)

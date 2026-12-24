@@ -10,16 +10,37 @@ export function Navigation() {
   const [active, setActive] = useState('home')
   useEffect(() => {
     const sections = [...document.querySelectorAll('section[id]')]
+    let tops: { id: string; top: number }[] = []
+    let frame = 0
     function update() {
+      frame = 0
       setScroll(window.scrollY > 32)
-      setActive(
-        sections.filter((s) => s.getBoundingClientRect().top < window.innerHeight * 0.36).pop()?.id ||
-          'home',
-      )
+      const marker = window.scrollY + window.innerHeight * 0.36
+      setActive(tops.find(({ top }) => top < marker)?.id || 'home')
     }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    return () => window.removeEventListener('scroll', update)
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    function measure() {
+      tops = sections.map((section) => ({
+        id: section.id,
+        top: window.scrollY + section.getBoundingClientRect().top,
+      })).reverse()
+      schedule()
+    }
+    const observer = new ResizeObserver(measure)
+    sections.forEach((section) => observer.observe(section))
+    const main = document.querySelector('main')
+    if (main) observer.observe(main)
+    measure()
+    window.addEventListener('resize', measure, { passive: true })
+    window.addEventListener('scroll', schedule, { passive: true })
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', schedule)
+    }
   }, [])
   useEffect(() => {
     if (!open) return

@@ -2,7 +2,9 @@ import * as T from 'three'
 import { threshold } from './portal'
 import { explorer, release } from './explorer'
 import { hypercube } from './hypercube'
-import { hall } from './passage'
+import { hall } from './hall'
+import { frameClock, renderResolution, visibleFrames } from './renderSettings'
+import { isCompactDevice } from '../device'
 
 const smooth = T.MathUtils.smoothstep
 
@@ -57,11 +59,11 @@ const startZ = 0.8
 const endZ = -22
 const landingZ = endZ - 1.38
 
-function corridor() {
+function corridor(compact: boolean) {
   const group = new T.Group()
   // Each layer is a square aperture. As the camera advances the squares
   // rotate around the path while the floor stays in the walker's frame.
-  const count = 132
+  const count = compact ? 92 : 132
   const frame = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial({ transparent: true }), count * 4)
   frame.frustumCulled = false
   const part = new T.Object3D()
@@ -135,15 +137,18 @@ export function crossing(
 ) {
   const control = about.querySelector<HTMLButtonElement>('.hyper-control')!
   const room = about.querySelector<HTMLElement>('.perspective')!
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
+  const compact = isCompactDevice()
+  const tick = frameClock(compact)
+  const renderer = new T.WebGLRenderer({ canvas, antialias: !compact, alpha: true })
+  const resolution = renderResolution(renderer, compact, 1.6)
   renderer.autoClear = false
   renderer.setClearColor(0, 0)
   const scene = new T.Scene()
   const backdrop = new T.Color(0x05171c)
   const camera = new T.PerspectiveCamera(53.13, 1, 0.035, 65)
-  const update = threshold(scene)
+  const update = threshold(scene, compact)
   const { grid, bottom } = fabric()
-  const tunnel = corridor()
+  const tunnel = corridor(compact)
   const actor = explorer()
   const walker = actor.walker
   const landing = hall()
@@ -163,7 +168,7 @@ export function crossing(
   const pointer = new T.Vector2(),
     target = new T.Vector2()
   const flecks = new T.BufferGeometry()
-  const seeds = Float32Array.from({ length: 1800 }, () => Math.random() * 2 - 1)
+  const seeds = Float32Array.from({ length: compact ? 480 : 1800 }, () => Math.random() * 2 - 1)
   flecks.setAttribute('position', new T.BufferAttribute(seeds, 3))
   const dust = new T.Points(
     flecks,
@@ -197,26 +202,19 @@ export function crossing(
     return shape
   })
   box.dispose()
-  function resize() {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6, Math.sqrt(1500000 / (w * h))))
-    renderer.setSize(w, h, false)
-  }
   function move(e: PointerEvent) {
     target.set(e.clientX / innerWidth - 0.5, 0.5 - e.clientY / innerHeight)
   }
-  const observer = new ResizeObserver(resize)
+  const observer = new ResizeObserver(resolution.resize)
   observer.observe(canvas)
-  resize()
-  window.addEventListener('pointermove', move)
+  resolution.resize()
+  if (!compact) window.addEventListener('pointermove', move, { passive: true })
   let presented = false
-  let last = 0
   let progress = journey.progress
-  renderer.setAnimationLoop((now) => {
-    if (document.hidden || now - last < 14) return
-    const delta = Math.min((now - last) / 1000, 0.05)
-    last = now
+  const home = document.getElementById('home')!
+  const stopFrames = visibleFrames(renderer, [home, room], (now) => {
+    const delta = tick(now)
+    if (!delta) return
     const bounds = room.getBoundingClientRect()
     const w = canvas.clientWidth, h = canvas.clientHeight
     if (!w || !h) return
@@ -225,8 +223,9 @@ export function crossing(
       progress = 1
       return
     }
-    canvas.style.visibility = ''
     if (!actor.settled) return
+    if (canvas.style.visibility) canvas.style.visibility = ''
+    resolution.sample(delta)
     if (!presented) progress = journey.progress
     const remaining = journey.progress - progress
     const travel = remaining * (1 - Math.exp(-14 * delta))
@@ -331,11 +330,14 @@ export function crossing(
       canvas.classList.add('active')
       onReady()
     }
+  }, () => {
+    canvas.style.visibility = 'hidden'
+    if (journey.progress === 1) progress = 1
   })
   return () => {
     observer.disconnect()
     window.removeEventListener('pointermove', move)
-    renderer.setAnimationLoop(null)
+    stopFrames()
     cube.group.removeFromParent()
     cube.dispose()
     actor.dispose()

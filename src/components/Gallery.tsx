@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Expand, Pause, Play, X } from 'lucide-react'
 import { site, number } from '../content'
+import { isCompactDevice } from '../device'
 import { Heading } from './Heading'
 import './gallery.css'
 
 export function Gallery({ still }: { still: boolean }) {
   const images = site.gallery
   const [index, setIndex] = useState(0)
-  const [play, setPlay] = useState(!still)
+  const [play, setPlay] = useState(() => !still && !isCompactDevice())
   const [visible, setVisible] = useState(false)
+  const [expanded, setExpanded] = useState(false)
   const track = useRef<HTMLDivElement>(null)
   const modal = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -75,7 +77,7 @@ export function Gallery({ still }: { still: boolean }) {
                 onClick={() => manual(next)}
                 aria-label={'View photo ' + images[next].caption}
               >
-                <img key={next} src={images[next].src} alt="" loading="lazy" />
+                <img key={next} src={images[next].preview || images[next].src} alt="" loading="lazy" decoding="async" />
               </button>
             )
           })}
@@ -93,17 +95,21 @@ export function Gallery({ still }: { still: boolean }) {
             )
           }}
         >
-          {images.map(({ src, caption }, i) => (
+          {images.map(({ src, caption, preview }, i) => (
             <button
               key={src}
               tabIndex={index === i ? 0 : -1}
               aria-label={'Enlarge photo — ' + caption}
               onClick={() => {
                 modal.current?.showModal()
+                setExpanded(Boolean(modal.current?.open))
                 manual(i)
               }}
             >
-              <img src={src} alt={caption} loading="lazy" draggable={false} />
+              <picture>
+                {preview && <source media="(max-width: 760px)" srcSet={preview} />}
+                <img src={src} alt={caption} loading="lazy" decoding="async" draggable={false} />
+              </picture>
               <span className="circle">
                 <Expand />
               </span>
@@ -127,14 +133,14 @@ export function Gallery({ still }: { still: boolean }) {
         </div>
       </div>
       <div className="filmstrip">
-        {images.map(({ src, caption }, i) => (
+        {images.map(({ src, caption, thumbnail }, i) => (
           <button
             key={src}
             aria-label={'View ' + caption}
             aria-pressed={index === i}
             onClick={() => manual(i)}
           >
-            <img src={src} alt="" loading="lazy" />
+            <img src={thumbnail || src} alt="" loading="lazy" decoding="async" />
           </button>
         ))}
       </div>
@@ -142,6 +148,7 @@ export function Gallery({ still }: { still: boolean }) {
         className="lightbox"
         ref={modal}
         aria-label="Festival photos"
+        onClose={() => setExpanded(false)}
         onClick={(e) => {
           if (e.target === e.currentTarget) modal.current?.close()
         }}
@@ -154,7 +161,7 @@ export function Gallery({ still }: { still: boolean }) {
           <X />
         </button>
         <figure>
-          <img key={index} src={images[index].src} alt={images[index].caption} loading="lazy" />
+          {expanded && <img key={index} src={images[index].src} alt={images[index].caption} decoding="async" />}
           <figcaption>
             {images[index].caption} {controls}
           </figcaption>

@@ -38,7 +38,7 @@ export function Sponsors() {
       </div>
       <div className="partners">
         {site.sponsors.map(({ name, logo }) => (
-          <img src={logo} key={name} alt={name} loading="lazy" />
+          <img src={logo} key={name} alt={name} loading="lazy" decoding="async" />
         ))}
       </div>
     </section>

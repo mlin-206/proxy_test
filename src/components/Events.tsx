@@ -26,17 +26,23 @@ function Programme({ events, id }: { events: FestivalEvent[]; id: string }) {
       slides = carousel.current!
     const panel = room.parentElement!
     let carouselWidth = slides.clientWidth
+    let span = 0
+    let start = 0
+    let currentStop = -1
     function sync() {
-      if (slides.clientWidth) return
-      const span = parent.clientHeight - panel.offsetHeight
+      if (carouselWidth) return
       if (span < 2) {
         room.dataset.position = room.dataset.stop || '0'
         return
       }
-      const distance = 76 - parent.getBoundingClientRect().top
-      const position = Math.max(0, Math.min(last, (last * distance) / span))
-      room.dataset.position = String(position)
-      setSelected(Math.round(position))
+      const position = Math.max(0, Math.min(last, (last * (scrollY - start)) / span))
+      const value = String(position)
+      if (room.dataset.position !== value) room.dataset.position = value
+      const stop = Math.round(position)
+      if (stop !== currentStop) {
+        currentStop = stop
+        setSelected(stop)
+      }
     }
     function measure() {
       parent.classList.toggle('unpinned', panel.offsetHeight > window.innerHeight - 74)
@@ -47,15 +53,19 @@ function Programme({ events, id }: { events: FestivalEvent[]; id: string }) {
         room.dataset.position = String(stop)
       }
       carouselWidth = width
+      span = parent.clientHeight - panel.offsetHeight
+      start = scrollY + parent.getBoundingClientRect().top - 76
+      if (span < 2 || carouselWidth) currentStop = -1
       sync()
     }
     const observer = new ResizeObserver(measure)
     observer.observe(parent)
     observer.observe(panel)
     observer.observe(slides)
+    observer.observe(document.querySelector('main')!)
     window.addEventListener('resize', measure)
     window.addEventListener('scroll', sync, { passive: true })
-    sync()
+    measure()
     return () => {
       observer.disconnect()
       window.removeEventListener('resize', measure)
@@ -234,7 +244,14 @@ export function PreEvents() {
     <section id="pre-events" className="block reveal">
       <div className="split">
         <div className="world-stage gate" data-scene="gate" aria-hidden="true">
-          <img src="/worlds/threshold.webp" loading="lazy" alt="" />
+          <img
+            src="/worlds/threshold.webp"
+            srcSet="/worlds/threshold-mobile.webp 592w, /worlds/threshold.webp 888w"
+            sizes="(max-width: 740px) 90vw, 44vw"
+            loading="lazy"
+            decoding="async"
+            alt=""
+          />
         </div>
         <div>
           <span className="micro label">Coming soon</span>

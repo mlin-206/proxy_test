@@ -43,8 +43,8 @@ const portal = `
     gl_FragColor=vec4(c,opacity*(1.-smoothstep(1.,1.82,r)));
   }`
 
-function ground() {
-  const geometry = new T.PlaneGeometry(52, 34, 150, 102)
+function ground(mobile: boolean) {
+  const geometry = new T.PlaneGeometry(52, 34, mobile ? 78 : 150, mobile ? 52 : 102)
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -123,7 +123,7 @@ function stairs() {
   return steps
 }
 
-export function threshold(scene: T.Scene) {
+export function threshold(scene: T.Scene, mobile: boolean) {
   const uniforms = { time: { value: 0 }, opacity: { value: 1 } }
   const surface = new T.Mesh(
     new T.PlaneGeometry(14.4, 14.4),
@@ -138,7 +138,7 @@ export function threshold(scene: T.Scene) {
   )
   surface.position.z = -1.3
   surface.renderOrder = -3
-  const floor = ground()
+  const floor = ground(mobile)
   scene.add(surface, floor, stairs())
   return (t: number, pointer: T.Vector2, opacity: number) => {
     uniforms.time.value = floor.material.uniforms.time.value = t

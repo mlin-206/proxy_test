@@ -1,118 +1,3 @@
-.opening {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse closest-side, #0c353a, #05171b 68%, #020c0e);
-  z-index: 20;
-  isolation: isolate;
-  overflow: hidden;
-}
-.aperture {
-  position: relative;
-  width: clamp(112px, 18vmin, 184px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  animation: approach-portal 1.05s var(--ease) both;
-}
-.aperture img {
-  width: 29%;
-  filter: drop-shadow(0 0 24px #ff742777);
-}
-.tunnel,
-.tunnel i {
-  position: absolute;
-  inset: 0;
-}
-.tunnel {
-  animation: spin-tunnel 9s linear infinite;
-}
-.tunnel i {
-  border: 1px solid #4ca8a5;
-  animation: pass-frame 4s linear infinite;
-}
-.tunnel i:nth-child(4n + 1) {
-  border-color: #ff8a3d;
-  box-shadow:
-    0 0 14px #ff742733,
-    inset 0 0 12px #ff742722;
-}
-.opening .micro {
-  position: absolute;
-  bottom: 11%;
-  font-size: clamp(10px, 1vw, 14px);
-  letter-spacing: 0.2em;
-  text-shadow: 0 2px 7px #000;
-}
-.opening .micro:after {
-  content: '';
-  display: block;
-  margin-top: 14px;
-  height: 2px;
-  background: linear-gradient(90deg, #64898444 30%, #ff8333 50%, #64898444 70%) 100% 0/320% 100%;
-  animation: light-trace 1.45s linear infinite;
-}
-.opening.crossing-over {
-  animation: through-portal 0.55s ease-in both;
-  pointer-events: none;
-}
-.opening.crossing-over .micro {
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-@keyframes approach-portal {
-  from {
-    transform: scale(0.52) rotate(-55deg);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1) rotate(0);
-    opacity: 1;
-  }
-}
-@keyframes spin-tunnel {
-  to {
-    transform: rotate(90deg);
-  }
-}
-@keyframes pass-frame {
-  0% {
-    transform: scale(0.76) rotate(0deg);
-    opacity: 0;
-  }
-  20% {
-    transform: scale(1.12) rotate(40deg);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(2.2) rotate(100deg);
-    opacity: 0.53;
-  }
-  80% {
-    transform: scale(5) rotate(160deg);
-    opacity: 0.14;
-  }
-  100% {
-    transform: scale(10) rotate(200deg);
-    opacity: 0;
-  }
-}
-@keyframes light-trace {
-  to {
-    background-position: 0 0;
-  }
-}
-@keyframes through-portal {
-  from {
-    transform: scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: scale(3.4) rotate(20deg);
-    opacity: 0;
-  }
-}
 header:not(.scrolled, .open) {
   background: linear-gradient(#020e10bf, transparent);
 }
@@ -619,6 +504,14 @@ footer .wordmark {
 }
 .closing {
   background: radial-gradient(ellipse at 50% 150%, #9646218a, transparent 73%);
+}
+@media (max-width: 740px), (pointer: coarse) {
+  .threshold-backdrop {
+    background-image: url('/worlds/threshold-mobile.webp');
+  }
+  main:after {
+    display: none;
+  }
 }
 @media (max-width: 740px) {
   .block {

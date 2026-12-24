@@ -45,13 +45,48 @@ window.PROXY = {
   ],
 
   gallery: [
-    { src: '/gallery/team.webp', caption: 'A team huddle between rounds' },
-    { src: '/gallery/winners.webp', caption: 'Celebrating the winners' },
-    { src: '/gallery/campus.webp', caption: 'After dark at PROXY ’22' },
-    { src: '/gallery/alumni.webp', caption: 'The crew at Gloria Gopi Kumar Alumni Hall' },
-    { src: '/gallery/stage.webp', caption: 'On stage at GEC Thrissur' },
-    { src: '/gallery/crew.webp', caption: 'Behind PROXY ’22' },
-    { src: '/gallery/hall.webp', caption: 'One last group photo' },
+    {
+      src: '/gallery/team.webp',
+      preview: '/gallery/preview/team.webp',
+      thumbnail: '/gallery/thumb/team.webp',
+      caption: 'A team huddle between rounds',
+    },
+    {
+      src: '/gallery/winners.webp',
+      preview: '/gallery/preview/winners.webp',
+      thumbnail: '/gallery/thumb/winners.webp',
+      caption: 'Celebrating the winners',
+    },
+    {
+      src: '/gallery/campus.webp',
+      preview: '/gallery/preview/campus.webp',
+      thumbnail: '/gallery/thumb/campus.webp',
+      caption: 'After dark at PROXY ’22',
+    },
+    {
+      src: '/gallery/alumni.webp',
+      preview: '/gallery/preview/alumni.webp',
+      thumbnail: '/gallery/thumb/alumni.webp',
+      caption: 'The crew at Gloria Gopi Kumar Alumni Hall',
+    },
+    {
+      src: '/gallery/stage.webp',
+      preview: '/gallery/preview/stage.webp',
+      thumbnail: '/gallery/thumb/stage.webp',
+      caption: 'On stage at GEC Thrissur',
+    },
+    {
+      src: '/gallery/crew.webp',
+      preview: '/gallery/preview/crew.webp',
+      thumbnail: '/gallery/thumb/crew.webp',
+      caption: 'Behind PROXY ’22',
+    },
+    {
+      src: '/gallery/hall.webp',
+      preview: '/gallery/preview/hall.webp',
+      thumbnail: '/gallery/thumb/hall.webp',
+      caption: 'One last group photo',
+    },
   ],
 
   // Add entries using the same structure as events when the schedule is ready.

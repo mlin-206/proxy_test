@@ -182,6 +182,7 @@
 @media (max-width: 760px) {
   .gallery {
     width: 89%;
+    box-shadow: 0 8px 26px #0008;
   }
   .archive {
     width: 100%;
@@ -207,6 +208,9 @@
   }
   .filmstrip button {
     width: 8.6vw;
+  }
+  .lightbox::backdrop {
+    backdrop-filter: none;
   }
 }
 @media (min-width: 761px) and (min-height: 620px) {
