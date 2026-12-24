@@ -3,14 +3,10 @@ import {
   CalendarDays,
   MapPin,
   ArrowDown,
-  ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
 } from "lucide-react";
 import { Wordmark } from "./Identity";
-import { number, site } from "../content";
-
-const worlds = ["spiral", "tesseract", "threshold"];
+import { site } from "../content";
 
 function Opening({ ready }: { ready: boolean }) {
   const [arrived, setArrived] = useState(false);
@@ -56,18 +52,15 @@ export function Hero({ still }: { still: boolean }) {
     () => !still && !location.hash && !window.scrollY,
   );
   const [ready, setReady] = useState(false);
-  const [index, setIndex] = useState(0);
   const hero = useRef<HTMLElement>(null);
   const ride = useRef(0);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const journey = useRef({ progress: 0, world: 0 });
-  useEffect(() => {
-    journey.current.world = index;
-  }, [index]);
+  const journey = useRef({ progress: 0 });
   useEffect(() => {
     if (still) return;
     const el = hero.current!;
     const surface = canvas.current!;
+    const about = document.getElementById("about")!;
     let stopped = false;
     let dispose: (() => void) | undefined;
     function fallback() {
@@ -82,7 +75,10 @@ export function Hero({ still }: { still: boolean }) {
     import("../scene/crossing")
       .then(({ crossing }) => {
         if (!stopped)
-          dispose = crossing(surface, journey.current, () => setReady(true));
+          dispose = crossing(surface, about, journey.current, () => {
+            el.classList.add("ready");
+            setReady(true);
+          });
       })
       .catch(fallback);
 
@@ -95,12 +91,13 @@ export function Hero({ still }: { still: boolean }) {
     );
     function update() {
       const frame = el.parentElement!;
+      const top = frame.getBoundingClientRect().top;
+      const distance = about.getBoundingClientRect().top - top - 76;
       const p = Math.min(
         1,
         Math.max(
           0,
-          -frame.getBoundingClientRect().top /
-            Math.max(1, frame.offsetHeight - el.offsetHeight),
+          -top / Math.max(1, distance),
         ),
       );
       journey.current.progress = p;
@@ -110,6 +107,7 @@ export function Hero({ still }: { still: boolean }) {
     }
     const observer = new ResizeObserver(update);
     observer.observe(el.parentElement!);
+    observer.observe(about);
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => {
@@ -141,10 +139,17 @@ export function Hero({ still }: { still: boolean }) {
     const start = scrollY;
     const distance = about.getBoundingClientRect().top - 76;
     const now = performance.now();
+    const duration = Math.max(1400, 7600 * (1 - journey.current.progress));
     function advance(time: number) {
-      const t = Math.min(1, Math.max(0, (time - now) / 2800));
+      const t = Math.min(1, Math.max(0, (time - now) / duration));
+      const ramp = 0.16;
+      const eased = t < ramp
+        ? (t * t) / (2 * ramp)
+        : t > 1 - ramp
+          ? 1 - ramp - ((1 - t) * (1 - t)) / (2 * ramp)
+          : t - ramp / 2;
       window.scrollTo({
-        top: start + distance * (t * t * (3 - 2 * t)),
+        top: start + distance * eased / (1 - ramp),
         behavior: "instant",
       });
       if (t < 1) ride.current = requestAnimationFrame(advance);
@@ -156,78 +161,48 @@ export function Hero({ still }: { still: boolean }) {
     ride.current = requestAnimationFrame(advance);
   }
 
-  function cycle(direction: number) {
-    setIndex((i) => (i + direction + worlds.length) % worlds.length);
-  }
   return (
-    <div id="home" className="journey">
-      {showOpening && !still && <Opening ready={ready} />}
-      <section ref={hero} className="hero" aria-label="PROXY CSE">
-        <div className="vista" aria-hidden="true">
-          <div
-            className="worlds"
-            style={{
-              backgroundImage: "url(/worlds/" + worlds[index] + ".webp)",
-            }}
-          />
-        </div>
-        {!still && (
-          <canvas className="crossing" ref={canvas} aria-hidden="true" />
-        )}
-        <a
-          href="#about"
-          className="enter"
-          onClick={enter}
-          aria-label="Enter the portal"
-        >
-          <span className="micro">
-            Enter <ArrowDown size={14} />
-          </span>
-        </a>
-        <div className="hero-copy">
-          <h1 aria-label={"PROXY " + site.edition}>
-            <Wordmark />
-            <sup>{site.edition}</sup>
-          </h1>
-          <div className="festival-meta">
-            <CalendarDays />
-            {site.date}
-            <i />
-            <MapPin />
-            {site.location}
+    <>
+      {!still && <canvas className="crossing" ref={canvas} aria-hidden="true" />}
+      <div id="home" className="journey">
+        {showOpening && !still && <Opening ready={ready} />}
+        <section ref={hero} className="hero" aria-label="PROXY CSE">
+          <div className="vista" aria-hidden="true">
+            <div className="threshold-backdrop" />
           </div>
-          <a className="button primary" href="#events">
-            Explore Events <ArrowUpRight size={21} />
-          </a>
-        </div>
-        <div className="hero-controls micro">
-          <a href="#about" className="scroll-link" onClick={enter}>
-            <ArrowDown size={18} /> Scroll to explore
-          </a>
-          <div className="switcher" role="group" aria-label="Change portal">
-            <span aria-live="polite">
-              <span className="world-name">{worlds[index]}</span>
-              <b>{number(index)}</b>
-              <i />
-              03
+          <a
+            href="#about"
+            className="enter"
+            onClick={enter}
+            aria-label="Enter the portal"
+          >
+            <span className="micro">
+              Enter <ArrowDown size={14} />
             </span>
-            <button
-              className="circle"
-              aria-label="Previous portal"
-              onClick={() => cycle(-1)}
-            >
-              <ArrowLeft />
-            </button>
-            <button
-              className="circle"
-              aria-label="Next portal"
-              onClick={() => cycle(1)}
-            >
-              <ArrowRight />
-            </button>
+          </a>
+          <div className="hero-copy">
+            <h1 aria-label={"PROXY " + site.edition}>
+              <Wordmark />
+              <sup>{site.edition}</sup>
+            </h1>
+            <div className="festival-meta">
+              <CalendarDays />
+              {site.date}
+              <i />
+              <MapPin />
+              {site.location}
+            </div>
+            <a className="button primary" href="#events">
+              Explore Events <ArrowUpRight size={21} />
+            </a>
           </div>
-        </div>
-      </section>
-    </div>
+          <div className="hero-controls micro">
+            <a href="#about" className="scroll-link" onClick={enter}>
+              <ArrowDown size={18} /> Scroll to explore
+            </a>
+          </div>
+        </section>
+      </div>
+    </>
   );
 }

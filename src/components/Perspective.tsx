@@ -2,7 +2,7 @@ import { Rotate3D } from 'lucide-react'
 
 export function Perspective({ still }: { still: boolean }) {
   return (
-    <div className="perspective world-stage" data-scene="arrival">
+    <div className="perspective">
       <img src="/fold.webp" alt="" />
       {!still && (
         <button type="button" className="hyper-control micro" aria-label="Rotate the hypercube">

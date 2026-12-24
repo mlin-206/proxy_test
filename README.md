@@ -14,10 +14,10 @@ Edit **public/config.js** for the festival edition, month, venue, copy, statisti
 
 ## Visuals and motion
 
-The opening uses the PROXY emblem, deep petrol teal, burnt orange and warm white from the Figma references. The spiral, nested frames and doorway use GLSL in `src/scene/portal.ts`. The WebP files in `public/worlds/` are still captures of these scenes. Select a portal with the arrows. Click the portal or Scroll to explore for a guided passage. Scrolling manually controls both the camera and the explorer’s walking cycle.
+The opening uses the PROXY emblem, deep petrol teal, burnt orange and warm white from the Figma references. The hero’s Threshold doorway uses GLSL in `src/scene/portal.ts` and falls back to `public/worlds/threshold.webp`. Click the portal or Scroll to explore for a guided passage. Scrolling manually controls both the camera and the explorer’s walking cycle.
 
-`src/scene/crossing.ts` renders the animated grid, floating wireframes, twisted corridor and skinned explorer. Model attribution is in [credits](public/credits.txt). The projected hypercube in About rotates on click or drag. Visitors who prefer reduced motion or lack WebGL can skip the passage and use the still captures. The gallery supports swiping, keyboard navigation and enlarged photos.
+`src/scene/crossing.ts` follows the skinned explorer through Threshold, down the twisting corridor, and onto the About pedestal in one shot. Model attribution is in [credits](public/credits.txt). The projected hypercube in About rotates on click or drag. Visitors who prefer reduced motion or lack WebGL can skip the passage and use the still captures. The gallery supports swiping, keyboard navigation and enlarged photos.
 
-The explorer emerges on the stairs at About. The same Three.js renderer in `src/scene/passage.ts` follows the character across the event exhibits and into the doorway at Pre-events. Desktop scrolling moves sideways through the events. Select a title, swipe, or use the arrow controls for direct access. Phones, short windows and reduced motion use direct controls without pinning the page.
+The exhibition scene in `src/scene/passage.ts` follows the character across the event exhibits and into the doorway at Pre-events. Desktop scrolling moves sideways through the events. Select a title, swipe, or use the arrow controls for direct access. Phones, short windows and reduced motion use direct controls without pinning the page.
 
 The Contact form opens an email draft addressed to `contact.email`. Visitors send the message in their own email app.

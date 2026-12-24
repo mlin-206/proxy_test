@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // The aperture sits behind the walkway. Depth and occlusion come from the
-// steps, embedded hoops, figure and the separate grid surface in front.
+// steps, figure and the separate grid surface in front.
 const vertex = `
   varying vec2 v;
   void main(){
@@ -11,8 +11,7 @@ const vertex = `
 
 const portal = `
   varying vec2 v;
-  uniform float time, mode;
-  uniform vec2 mouse;
+  uniform float time, opacity;
   float hash(vec2 p){
     vec3 q=fract(vec3(p.xyx)*.1031);
     q+=dot(q,q.yzx+33.33);
@@ -22,7 +21,6 @@ const portal = `
     float width=max(.02,fwidth(x));
     return (1.-smoothstep(.06,.06+width*.74,abs(fract(x)-.5)))*(1.-smoothstep(.4,1.,width));
   }
-  mat2 spin(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
   void main(){
     vec2 p=v;
     float r=length(p);
@@ -31,38 +29,18 @@ const portal = `
     float seed=hash(gl_FragCoord.xy)-.5;
     vec3 ember=vec3(1.,.32,.034);
     vec3 light=vec3(1.,.75,.37);
-    float d=r;
-    float wires=0.,heat=0.;
-    if(mode<.5){
-      // A family of logarithmic spirals modulates the ring spacing.
-      float phase=a*5.-log(r+.16)*12.+t*3.;
-      float k=r+.045*r*sin(phase)+.024*sin(3.*a+t*2.+r*8.);
-      float wave=.5+.5*cos(phase);
-      d=r+.024*sin(3.*a-t+r*6.);
-      wires=stripe(k*43.-t*2.);
-      heat=.08+.94*pow(wave,2.8)+wires*(.32+wave);
-      heat+=.32*pow(.5+.5*cos(k*27.-t*2.),4.);
-      heat*=1.-smoothstep(.91,1.05,d);
-      heat+=.36*exp(-abs(d-.97)*37.);
-    }else if(mode<1.5){
-      vec2 q=spin(.22*sin(t)+r*.38+mouse.x*.6)*p;
-      d=max(abs(q.x),abs(q.y))*1.25;
-      wires=stripe(d*40.-t*3.);
-      heat=(.12+1.3*wires+.55*pow(.5+.5*cos(21.*d-2.*t),4.))*(1.-smoothstep(.91,1.,d));
-    }else{
-      vec2 q=abs(p*vec2(1.94,1.05));
-      d=max(q.x,q.y);
-      wires=stripe(d*36.-t*3.);
-      heat=(.19+.8*wires+.86*pow(.5+.5*cos(24.*d-t),3.))*(1.-smoothstep(1.,1.15,d));
-      heat+=.9*(1.-smoothstep(.43,.48,d));
-    }
+    vec2 q=abs(p*vec2(1.94,1.05));
+    float d=max(q.x,q.y);
+    float wires=stripe(d*36.-t*3.);
+    float heat=(.19+.8*wires+.86*pow(.5+.5*cos(24.*d-t),3.))*(1.-smoothstep(1.,1.15,d));
+    heat+=.9*(1.-smoothstep(.43,.48,d));
     float edge=exp(-abs(d-1.)*4.);
     float glow=exp(-d*d*4.9);
     float core=1.-smoothstep(.06,.42,d);
     vec3 c=ember*(heat+glow*1.6+edge*.22)+light*(heat*heat*.16+glow*.29+core*1.2);
     c+=vec3(0.,.27,.25)*exp(-pow(abs(r-1.16)*3.,2.))*(.7+.3*sin(4.*a+t));
     c+=seed*(.09+.08*min(length(c),1.))*(1.-smoothstep(.9,1.5,r));
-    gl_FragColor=vec4(c,1.-smoothstep(1.,1.82,r));
+    gl_FragColor=vec4(c,opacity*(1.-smoothstep(1.,1.82,r)));
   }`
 
 function ground() {
@@ -145,8 +123,8 @@ function stairs() {
   return steps
 }
 
-export function landscape(scene: T.Scene) {
-  const uniforms = { time: { value: 0 }, mouse: { value: new T.Vector2() }, mode: { value: 0 } }
+export function threshold(scene: T.Scene) {
+  const uniforms = { time: { value: 0 }, opacity: { value: 1 } }
   const surface = new T.Mesh(
     new T.PlaneGeometry(14.4, 14.4),
     new T.ShaderMaterial({
@@ -161,32 +139,10 @@ export function landscape(scene: T.Scene) {
   surface.position.z = -1.3
   surface.renderOrder = -3
   const floor = ground()
-  const rings = new T.Group()
-  const thread = new T.TorusGeometry(1, 0.00115, 4, 240)
-  for (let i = 0; i < 12; i++) {
-    const hoop = new T.Mesh(
-      thread,
-      new T.MeshBasicMaterial({
-        color: i % 3 === 0 ? 0xffac61 : 0x83dbcd,
-        transparent: true,
-        opacity: 0.55 - i * 0.032,
-      }),
-    )
-    hoop.scale.setScalar(3.22 + i * 0.058)
-    rings.add(hoop)
-  }
-  scene.add(surface, floor, rings, stairs())
-  return (t: number, pointer: T.Vector2, mode: number) => {
+  scene.add(surface, floor, stairs())
+  return (t: number, pointer: T.Vector2, opacity: number) => {
     uniforms.time.value = floor.material.uniforms.time.value = t
-    uniforms.mouse.value = floor.material.uniforms.mouse.value = pointer
-    uniforms.mode.value = mode
-    rings.visible = mode === 0
-    rings.children.forEach((ring, i) => {
-      ring.rotation.set(
-        0.24 * Math.sin(t * 0.27 + i * 0.38) + pointer.y * 0.24,
-        0.36 * Math.cos(t * 0.37 - i * 0.23) + pointer.x * 0.4,
-        0,
-      )
-    })
+    floor.material.uniforms.mouse.value = pointer
+    uniforms.opacity.value = opacity
   }
 }

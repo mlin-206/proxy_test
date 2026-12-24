@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { hypercube } from './hypercube'
 import { exhibition } from './eventObject'
 import { explorer, release } from './explorer'
 import type { FestivalEvent } from '../content'
@@ -13,12 +12,12 @@ const plankSpacing = 0.43
 // The planted foot travels about 0.8 model units per second of the clip.
 const strideSpeed = 0.8 * walkerScale
 
-function hall() {
+export function hall() {
   const group = new T.Group()
   const backdrop = new T.Mesh(
     new T.PlaneGeometry(46, 25),
     new T.ShaderMaterial({
-      uniforms: { door: { value: false }, phase: { value: 0 } },
+      uniforms: { door: { value: false }, phase: { value: 0 }, opacity: { value: 1 } },
       vertexShader: `varying vec2 v; void main(){
       v=position.xy;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
@@ -26,7 +25,7 @@ function hall() {
       fragmentShader: `
       varying vec2 v;
       uniform bool door;
-      uniform float phase;
+      uniform float phase, opacity;
       void main(){
         vec2 p=v;
         p.x=mod(p.x+phase+7.,14.)-7.;
@@ -41,7 +40,7 @@ function hall() {
           ink+=vec3(1.,.44,.085)*(1.-smoothstep(.97,1.,d)+.6*exp(-abs(d-1.)*6.));
           ink+=vec3(1.,.55,.36)*beam*(1.-smoothstep(.65,1.,d));
         }
-        gl_FragColor=vec4(ink,1.);
+        gl_FragColor=vec4(ink,opacity);
       }`,
     }),
   )
@@ -50,6 +49,7 @@ function hall() {
 
   const unit = new T.BoxGeometry()
   const material = new T.ShaderMaterial({
+    uniforms: { opacity: { value: 1 } },
     vertexShader: `varying vec3 n,p; varying vec2 v;
       void main(){
         v=uv;
@@ -59,6 +59,7 @@ function hall() {
         gl_Position=projectionMatrix*modelViewMatrix*pos;
       }`,
     fragmentShader: `
+      uniform float opacity;
       varying vec3 n,p; varying vec2 v;
       void main(){
         float x=mod(p.x+4.3,8.6)-4.3;
@@ -69,7 +70,7 @@ function hall() {
         vec3 col=vec3(.012,.05,.06)+vec3(.018,.14,.15)*(side+.55*glow);
         col+=vec3(1.,.37,.075)*(rim*(.18+.8*light)+(.62*glow+.37*side)*light);
         col+=vec3(.04,.28,.28)*smoothstep(.5,5.,-p.z)*.51;
-        gl_FragColor=vec4(col,1.);
+        gl_FragColor=vec4(col,opacity);
       }`,
   })
   const part = new T.Object3D()
@@ -144,6 +145,11 @@ function hall() {
   })
   return {
     group,
+    setOpacity(opacity: number) {
+      group.visible = opacity > 0
+      material.uniforms.opacity.value = backdrop.material.uniforms.opacity.value = opacity
+      material.transparent = backdrop.material.transparent = opacity < 1
+    },
     update(mode: string, offset: number, walkPhase: number) {
       const moving = mode === 'events' || mode === 'pre-events'
       walkway.visible = moving
@@ -165,7 +171,6 @@ export function mountPassage(canvas: HTMLCanvasElement) {
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(39, 1, 0.1, 65)
   const rooms = Array.from(document.querySelectorAll<HTMLElement>('.world-stage'))
-  const cube = hypercube(document.querySelector<HTMLButtonElement>('.hyper-control')!)
   const display = exhibition()
   const models = new Map<string, T.Group>()
   const architecture = hall()
@@ -175,7 +180,6 @@ export function mountPassage(canvas: HTMLCanvasElement) {
   const sky = new T.DirectionalLight(0x70ffef, 2)
   sky.position.set(-3, 3, -4)
   scene.add(
-    cube.group,
     architecture.group,
     actor.walker,
     key,
@@ -225,14 +229,10 @@ export function mountPassage(canvas: HTMLCanvasElement) {
     for (const room of rooms) {
       const rect = room.getBoundingClientRect()
       const mode = room.dataset.scene!
-      const arrival = mode === 'arrival'
       const gate = mode === 'gate'
-      // Match the centre of the tunnel on entry, then pan left to reveal the text.
-      const approach = arrival ? T.MathUtils.smoothstep(rect.top / h, 0.17, 0.92) : 0
-      const x = T.MathUtils.lerp(rect.left + rect.width * 0.5, w * 0.5, approach)
-      const y = T.MathUtils.lerp(rect.top + rect.height * 0.47, h * 0.5, approach)
-      const height = rect.height * (1 + approach * 0.86)
-      const width = rect.width * (1 + approach * 0.68)
+      const x = rect.left + rect.width * 0.5
+      const y = rect.top + rect.height * 0.47
+      const { width, height } = rect
       if (rect.top > h * 1.04 || y + height * 0.75 < 0 || width < 1 || height < 1) continue
       const halfWidth = width * (gate ? 0.74 : 0.69),
         halfHeight = height * 0.675
@@ -245,7 +245,7 @@ export function mountPassage(canvas: HTMLCanvasElement) {
         (2 * Math.atan(Math.max(1, (height / width) * 0.94) * 0.385 * 1.35) * 180) / Math.PI
       camera.updateProjectionMatrix()
       const desired = Number(room.dataset.position || 0)
-      const exhibit = !arrival && !gate
+      const exhibit = !gate
       let offset = desired
       let walkPhase = 0
       let walkWeight = 0
@@ -270,16 +270,10 @@ export function mountPassage(canvas: HTMLCanvasElement) {
       camera.position.set(
         pointer.x * 0.86 + Math.sin(offset * Math.PI * 2) * 0.22,
         0.4 + pointer.y * 0.41 + depth * 1.5,
-        10 - approach * 4,
+        10,
       )
       camera.lookAt(0, -0.14, 0)
       architecture.update(mode, offset, walkPhase)
-      cube.group.visible = arrival
-      if (arrival) {
-        cube.update(time, depth, pointer)
-        cube.group.position.set(0, 1.03 + Math.sin(time) * 0.09, -0.7)
-        cube.group.scale.setScalar(1.12)
-      }
       models.forEach((model) => (model.visible = false))
       if (exhibit) {
         const art = room.dataset.art?.split(',') || []
@@ -316,8 +310,6 @@ export function mountPassage(canvas: HTMLCanvasElement) {
     renderer.setAnimationLoop(null)
     observer.disconnect()
     window.removeEventListener('pointermove', move)
-    cube.group.removeFromParent()
-    cube.dispose()
     actor.dispose()
     display.dispose()
     release(scene)

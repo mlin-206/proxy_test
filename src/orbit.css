@@ -142,13 +142,26 @@ nav a[aria-current] {
   --height: min(87svh, 55vw);
 }
 .vista,
-.crossing,
 .vista:after {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+.crossing {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+.crossing.active {
+  opacity: 1;
+}
+.hero.ready {
+  background: transparent;
 }
 .vista {
   background:
@@ -159,17 +172,17 @@ nav a[aria-current] {
   transform: translateX(calc((50% - var(--center)) * var(--push)))
     scale(calc(1 + var(--push) * var(--push) * 2.6));
 }
-.worlds {
+.threshold-backdrop {
   position: absolute;
   height: min(100svh, 64vw);
   aspect-ratio: 0.987;
-  background: center/contain no-repeat;
+  background: url('/worlds/threshold.webp') center/contain no-repeat;
   left: var(--center);
   top: 48%;
   translate: -50% -50%;
   mask-image: radial-gradient(ellipse, black 50%, transparent 73%);
 }
-.ready .worlds {
+.hero.ready .vista {
   display: none;
 }
 .vista:after {
@@ -240,9 +253,7 @@ main:after {
 }
 .eyebrow,
 .hero-controls,
-.switcher,
 .scroll-link,
-.switcher > span,
 .festival-meta {
   display: flex;
   align-items: center;
@@ -308,7 +319,6 @@ h1 sup {
   position: absolute;
   inset: auto var(--edge) 5%;
   font-size: 11px;
-  justify-content: space-between;
   opacity: calc(1 - var(--travel) * 6);
 }
 .scroll-link {
@@ -317,34 +327,6 @@ h1 sup {
 .scroll-link svg {
   color: var(--accent);
   animation: down 2.5s infinite;
-}
-.switcher {
-  gap: 10px;
-}
-.switcher > span {
-  margin-right: 14px;
-  letter-spacing: 0.08em;
-  color: #c9d3cd;
-}
-.switcher b {
-  color: var(--accent);
-  font-size: 14px;
-}
-.switcher i {
-  width: 56px;
-  height: 1px;
-  background: #fff7;
-}
-.world-name {
-  margin-right: 6px;
-  letter-spacing: 0.16em;
-}
-.switcher .circle {
-  background: #03101188;
-}
-.switcher .circle:hover {
-  background: var(--accent);
-  border-color: var(--accent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .journey:not(.flat) {
@@ -393,7 +375,7 @@ h1 sup {
     --height: min(55svh, 108vw);
     min-height: 655px;
   }
-  .worlds {
+  .threshold-backdrop {
     height: min(65svh, 115vw);
     top: 56%;
   }
@@ -449,19 +431,6 @@ h1 sup {
     font-size: 9px;
     letter-spacing: 0.1em;
   }
-  .world-name {
-    display: none;
-  }
-  .switcher {
-    gap: 7px;
-  }
-  .switcher > span {
-    gap: 6px;
-    margin-right: 3px;
-  }
-  .switcher i {
-    width: 24px;
-  }
   .scroll-link {
     gap: 6px;
   }
@@ -507,10 +476,6 @@ h1 sup {
   .festival-meta {
     font-size: 12px;
   }
-  .switcher .circle {
-    width: 36px;
-    height: 36px;
-  }
 }
 @media (orientation: landscape) and (max-aspect-ratio: 11/10) and (max-height: 650px) {
   .hero {
@@ -519,15 +484,6 @@ h1 sup {
   .hero-copy .button {
     top: 450px;
   }
-}
-.hero:before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(circle, #ffe0a5 3%, #ee7328 23%, #6c301d 39%, #06161b 73%);
-  opacity: var(--blend, 0);
 }
 .block {
   padding-block: clamp(34px, 4vw, 72px);
@@ -555,6 +511,23 @@ h1 sup {
   flex: none;
   height: clamp(395px, 60svh, 780px);
 }
+body:has(.crossing.active) #about :is(.about-copy, .metrics) {
+  opacity: var(--arrival-copy, 1);
+}
+@media (min-width: 741px) {
+  body:has(.crossing.active) #about .about-copy {
+    position: relative;
+    isolation: isolate;
+  }
+  body:has(.crossing.active) #about .about-copy::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -36px -24px -36px -48px;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, #06171bf0 30%, #06171bb3 52%, transparent 76%);
+  }
+}
 .gate {
   height: clamp(330px, 45svh, 580px);
 }
@@ -573,10 +546,11 @@ h1 sup {
 .hyper-control {
   display: none;
 }
-body:has(.atmosphere .active) :is(.world-stage, .event-slide) > :is(img, .artwork) {
+body:has(.atmosphere .active) :is(.world-stage:not(.perspective), .event-slide) > :is(img, .artwork),
+body:has(.crossing.active) .perspective > img {
   display: none;
 }
-body:has(.atmosphere .active) .hyper-control {
+body:has(.crossing.active) .hyper-control {
   display: flex;
   align-items: end;
   justify-content: center;
