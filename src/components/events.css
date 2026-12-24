@@ -145,11 +145,24 @@
   background: radial-gradient(ellipse closest-side, #69988720, transparent);
 }
 
-.event-dial {
-  height: 100%;
-  width: 100%;
+.event-stage > .artwork {
+  pointer-events: none;
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.45;
+  transform: scale(1.08);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .event-stage > .artwork {
+    animation: drift 24s linear infinite alternate;
+  }
+}
+@keyframes drift {
+  to {
+    transform: scale(1.01) rotate(28deg);
+  }
 }
 
 .event-figure {
@@ -181,51 +194,104 @@
 
 .event-index {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
-  gap: 1px;
-  background: #ffffff28;
-  margin-bottom: 2rem;
+  gap: clamp(14px, 1.6vw, 32px);
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  margin-block: 2.5rem;
   perspective: 900px;
 }
 .event-index button {
   text-align: left;
-  display: grid;
-  gap: 12px;
-  padding: clamp(18px, 2.2vw, 38px);
-  background: #081518;
-  font: 480 clamp(15px, 1.45vw, 26px) Unbounded;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: clamp(18px, 1.8vw, 30px);
+  gap: 9px;
+  min-height: clamp(180px, 19vw, 340px);
+  font: 480 clamp(16px, 1.48vw, 26px)/1.2 Unbounded;
+  letter-spacing: -0.04em;
+  background: #021114;
+  border: 1px solid #48706e;
   transition:
-    transform 0.45s var(--ease),
-    background 0.3s,
-    color 0.3s;
+    transform 0.5s var(--ease),
+    border-color 0.25s;
+}
+.event-index button > svg:not(.artwork) {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  transition: transform 0.4s;
+}
+.event-index .artwork,
+.event-index button:before {
+  position: absolute;
+  content: '';
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 8px 0 40px;
+  object-position: center 44%;
+  opacity: 0.56;
+  transition:
+    transform 0.9s var(--ease),
+    opacity 0.5s;
+}
+.event-index button:before {
+  z-index: -1;
+  opacity: 1;
+  background: linear-gradient(transparent 25%, #0211135c 49%, #020c0ff5 88%);
 }
 .event-index .micro {
   font-size: 10px;
-  opacity: 0.85;
+  color: #ffb387;
 }
 .event-index button[aria-pressed='true'] {
-  color: #14100c;
-  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 3px var(--accent);
+}
+.event-index button[aria-pressed='true'] > svg:not(.artwork) {
+  transform: rotate(90deg);
+  color: var(--accent);
+}
+.event-index button:is(:hover, [aria-pressed='true']) .artwork {
+  opacity: 1;
+  transform: scale(1.08);
 }
 @media (hover: hover) {
   .event-index button:hover {
-    transform: translateZ(12px) rotateX(6deg);
-    outline: 1px solid var(--accent);
+    transform: rotateX(4deg) translateY(-4px);
   }
 }
-@media (max-width: 840px) {
-  .event-index button {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
+@media (max-width: 960px) {
   .event-index {
     grid-template-columns: 1fr;
+    gap: 10px;
+    margin-block: 1rem;
   }
-  .event-index .micro {
-    display: none;
+  .event-index button {
+    min-height: 84px;
+    padding: 14px 44px 14px 18px;
+    justify-content: center;
+    gap: 4px;
+  }
+  .event-index .artwork {
+    padding: 4px;
+    left: 40%;
+    width: 60%;
+  }
+  .event-index button:before {
+    background: linear-gradient(90deg, #031417 45%, transparent 84%, #020c0f9a);
+  }
+  .event-index button > svg:not(.artwork) {
+    top: calc(50% - 12px);
+    right: 14px;
   }
 }
+
 .event-summary .event-copy h3 {
   font-size: clamp(32px, 4vw, 68px);
   font-weight: 390;
@@ -246,20 +312,6 @@
 .event-summary .button {
   background: #ffab70;
   color: #1c1610;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .dial-arm {
-    transition: transform 800ms var(--ease);
-  }
-  .dial-graduations {
-    animation: dial-turn 140s linear reverse infinite;
-  }
-  @keyframes dial-turn {
-    to {
-      transform: rotate(360deg);
-    }
-  }
 }
 
 @media (max-width: 760px) {

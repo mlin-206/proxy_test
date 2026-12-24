@@ -14,6 +14,10 @@ Edit **public/config.js** for the festival edition, month, venue, copy, statisti
 
 ## Visuals and motion
 
-The local Figma archive informed the palette, emblem, programme and archive photography. The opening scene uses a GLSL accretion disk and a projected Clifford torus. Switch between three realities with the arrow buttons. Scroll to travel through the disk. The eclipse WebPs are static renders for reduced motion and WebGL fallback. The programme pairs selectable events with Three.js objects, and the gallery supports swiping, keyboard navigation and enlarged photos.
+The opening uses the PROXY emblem, deep petrol teal, burnt orange and warm white from the Figma references. The spiral, nested frames and doorway use GLSL in `src/scene/portal.ts`. The WebP files in `public/worlds/` are still captures of these scenes. Select a portal with the arrows. Click the portal or Scroll to explore for a guided passage. Scrolling manually controls both the camera and the explorer’s walking cycle.
 
-The tunnel leads to a projected hypercube. Drag horizontally or activate Rotate 4D to turn it. The About section lists each entry from `stats` below the projection. Keep labels short so they fit on phones. The Contact form opens an email draft addressed to `contact.email`. Visitors send the message in their own email app.
+`src/scene/crossing.ts` renders the animated grid, floating wireframes, twisted corridor and skinned explorer. Model attribution is in [credits](public/credits.txt). The projected hypercube in About rotates on click or drag. Visitors who prefer reduced motion or lack WebGL can skip the passage and use the still captures. The gallery supports swiping, keyboard navigation and enlarged photos.
+
+The six section transitions in `src/scene/interludes.ts` share the page’s background renderer. Each projected mesh follows its section on scroll and responds to pointer movement.
+
+The Contact form opens an email draft addressed to `contact.email`. Visitors send the message in their own email app.

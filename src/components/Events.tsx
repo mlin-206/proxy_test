@@ -62,33 +62,6 @@ function Sculpture({ art }: { art: FestivalEvent['art'] }) {
   )
 }
 
-function Dial({ position }: { position: number }) {
-  return (
-    <svg className="event-dial" viewBox="-205 -205 410 410" fill="none" aria-hidden="true">
-      <circle r="180" stroke="#adcabc" strokeOpacity=".42" />
-      <circle r="151" stroke="#c5d9c9" strokeOpacity=".25" />
-      <circle r="140" stroke="#f5bc88" strokeOpacity=".38" strokeDasharray="1 8" />
-      <g className="dial-graduations">
-        {Array.from({ length: 120 }, (_, i) => (
-          <path
-            key={i}
-            d={i % 10 === 0 ? 'M0 -184v-10' : 'M0 -184v-3'}
-            transform={'rotate(' + i * 3 + ')'}
-            stroke={i % 10 === 0 ? '#ffaa61' : '#85a79e'}
-          />
-        ))}
-      </g>
-      <g
-        className="dial-arm"
-        style={{ transform: `rotate(${[-90, 22, 142][position] ?? -90}deg)` }}
-      >
-        <circle r="163" stroke="#ffae70" strokeWidth="2" strokeDasharray="110 914" />
-        <circle cx="163" r="4" fill="#ffd4a4" />
-      </g>
-    </svg>
-  )
-}
-
 function Programme({ events }: { events: FestivalEvent[] }) {
   const [filter, setFilter] = useState('All')
   const [selected, setSelected] = useState(0)
@@ -127,6 +100,8 @@ function Programme({ events }: { events: FestivalEvent[] }) {
             aria-controls={previewId}
             onClick={() => setSelected(i)}
           >
+            <Artwork art={entry.art} />
+            <ArrowUpRight aria-hidden="true" />
             <span className="micro" aria-hidden="true">
               {number(i)} / {entry.category}
             </span>
@@ -145,7 +120,7 @@ function Programme({ events }: { events: FestivalEvent[] }) {
               e.currentTarget.style.removeProperty('--art-y')
             }}
           >
-            <Dial position={visible.indexOf(active)} />
+            <Artwork art={event.art} />
             <div className="event-figure">
               <Sculpture art={event.art} />
             </div>
@@ -188,7 +163,10 @@ function Programme({ events }: { events: FestivalEvent[] }) {
 export function Events() {
   return (
     <section id="events" className="block reveal">
-      <Heading>Events</Heading>
+      <div className="section-head">
+        <Heading>Events</Heading>
+        <span className="micro label">Choose a challenge</span>
+      </div>
       <Programme events={site.events} />
     </section>
   )

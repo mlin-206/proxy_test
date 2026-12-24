@@ -1,40 +1,34 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { CalendarDays, MapPin, ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Wordmark } from './Identity'
-import { site } from '../content'
+import { number, site } from '../content'
 
-function Portal({ index, still }: { index: number; still: boolean }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const [failed, setFailed] = useState(false)
-  const mode = useRef(index)
+const worlds = ['spiral', 'tesseract', 'threshold']
+
+function Opening() {
+  const [done, finish] = useState(false)
   useEffect(() => {
-    mode.current = index
-  }, [index])
-  useEffect(() => {
-    if (still || failed) return
-    let cancelled = false
-    let dispose: (() => void) | undefined
-    const el = canvas.current!
-    const lost = () => setFailed(true)
-    el.addEventListener('webglcontextlost', lost)
-    import('../scene/sculpture')
-      .then(({ mountScene }) => {
-        if (!cancelled && canvas.current) dispose = mountScene(canvas.current, mode)
-      })
-      .catch(lost)
+    const timer = setTimeout(() => finish(true), 2000)
+    const skip = () => finish(true)
+    window.addEventListener('scroll', skip)
+    window.addEventListener('keydown', skip)
     return () => {
-      cancelled = true
-      el.removeEventListener('webglcontextlost', lost)
-      dispose?.()
+      clearTimeout(timer)
+      window.removeEventListener('scroll', skip)
+      window.removeEventListener('keydown', skip)
     }
-  }, [still, failed])
-  return (
-    <div className="sky" aria-hidden="true">
-      <div className="terrain" />
-      {(still || failed) && (
-        <div className="eclipse" style={{ backgroundImage: 'url(/eclipse-' + index + '.webp)' }} />
-      )}
-      {!still && !failed && <canvas ref={canvas} />}
+  }, [])
+  return done ? null : (
+    <div className="opening" aria-hidden="true" onClick={() => finish(true)}>
+      <div>
+        {Array.from({ length: 19 }, (_, i) => (
+          <i
+            key={i}
+            style={{ transform: 'rotate(' + i * 8 + 'deg) scale(' + Math.pow(1.082, i) + ')' }}
+          />
+        ))}
+      </div>
+      <img src="/mark.svg" alt="" />
     </div>
   )
 }
@@ -42,43 +36,129 @@ function Portal({ index, still }: { index: number; still: boolean }) {
 export function Hero({ still }: { still: boolean }) {
   const [index, setIndex] = useState(0)
   const hero = useRef<HTMLElement>(null)
+  const ride = useRef(0)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const journey = useRef({ progress: 0, world: 0 })
+  useEffect(() => {
+    journey.current.world = index
+  }, [index])
   useEffect(() => {
     if (still) return
     const el = hero.current!
-    const style = el.style
-    let travel = 0
-    let target = 0
-    let frame = 0
+    const surface = canvas.current!
+    let stopped = false
+    let dispose: (() => void) | undefined
+    function fallback() {
+      el.classList.remove('ready')
+      el.parentElement!.classList.add('flat')
+      dispose?.()
+      dispose = undefined
+    }
+    surface.addEventListener('webglcontextlost', fallback)
+    import('../scene/crossing')
+      .then(({ crossing }) => {
+        if (!stopped) dispose = crossing(surface, journey.current)
+      })
+      .catch(fallback)
+
+    function interrupt() {
+      cancelAnimationFrame(ride.current)
+    }
+    const inputs = ['wheel', 'touchstart', 'keydown', 'pointerdown']
+    inputs.forEach((type) => window.addEventListener(type, interrupt, { passive: true }))
     function update() {
-      target = Math.max(0, Math.min(window.scrollY / el.offsetHeight, 1))
-      if (!frame) frame = requestAnimationFrame(draw)
+      const frame = el.parentElement!
+      const p = Math.min(
+        1,
+        Math.max(
+          0,
+          -frame.getBoundingClientRect().top / Math.max(1, frame.offsetHeight - el.offsetHeight),
+        ),
+      )
+      journey.current.progress = p
+      el.style.setProperty('--travel', String(p))
+      el.style.setProperty('--push', String(Math.min(1, p * 2.75)))
+      el.inert = p > 0.2 && frame.offsetHeight > el.offsetHeight
     }
-    function draw() {
-      travel += (target - travel) * 0.2
-      if (Math.abs(target - travel) < 0.001) travel = target
-      style.setProperty('--travel', String(travel))
-      const opacity = Math.max(0, 1 - travel * 3.4)
-      style.setProperty('--opacity', String(Math.min(1, Math.max(0, 1.42 - travel * 2.5))))
-      if (el.inert !== opacity < 0.02) el.inert = opacity < 0.02
-      if (travel !== target) frame = requestAnimationFrame(draw)
-      else frame = 0
-    }
+    const observer = new ResizeObserver(update)
+    observer.observe(el.parentElement!)
     update()
     window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
     return () => {
+      interrupt()
+      inputs.forEach((type) => window.removeEventListener(type, interrupt))
+      stopped = true
+      observer.disconnect()
+      surface.removeEventListener('webglcontextlost', fallback)
       window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-      cancelAnimationFrame(frame)
       el.removeAttribute('style')
       el.inert = false
+      el.classList.remove('ready')
+      dispose?.()
     }
   }, [still])
+  function enter(event: MouseEvent<HTMLAnchorElement>) {
+    const about = document.getElementById('about')
+    if (
+      !about ||
+      still ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      hero.current?.parentElement?.classList.contains('flat')
+    )
+      return
+    event.preventDefault()
+    const start = scrollY
+    const distance = about.getBoundingClientRect().top - 76
+    const now = performance.now()
+    function advance(time: number) {
+      const t = Math.min(1, Math.max(0, (time - now) / 2800))
+      window.scrollTo({ top: start + distance * (t * t * (3 - 2 * t)), behavior: 'instant' })
+      if (t < 1) ride.current = requestAnimationFrame(advance)
+      else {
+        history.pushState(null, '', '#about')
+        about?.focus({ preventScroll: true })
+      }
+    }
+    ride.current = requestAnimationFrame(advance)
+  }
+
+  function cycle(direction: number) {
+    setIndex((i) => (i + direction + worlds.length) % worlds.length)
+  }
   return (
     <div id="home" className="journey">
-      <section ref={hero} className="hero">
-        <Portal index={index} still={still} />
+      {!still && !location.hash && <Opening />}
+      <section ref={hero} className="hero" aria-label="PROXY CSE">
+        <div className="vista" aria-hidden="true">
+          <div
+            className="worlds"
+            style={{ backgroundImage: 'url(/worlds/' + worlds[index] + '.webp)' }}
+          />
+        </div>
+        {!still && <canvas className="crossing" ref={canvas} aria-hidden="true" />}
+        <a href="#about" className="enter" onClick={enter} aria-label="Enter the portal">
+          <span className="micro">
+            Enter <ArrowDown size={14} />
+          </span>
+        </a>
         <div className="hero-copy">
+          <div className="eyebrow micro">
+            <svg viewBox="-14 -14 28 28" aria-hidden="true">
+              {Array.from({ length: 12 }, (_, i) => (
+                <path
+                  key={i}
+                  d="M0 -14V14"
+                  transform={'rotate(' + 15 * i + ')'}
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                />
+              ))}
+            </svg>
+            National Tech Fest
+          </div>
           <h1 aria-label={'PROXY ' + site.edition}>
             <Wordmark />
             <sup>{site.edition}</sup>
@@ -91,26 +171,24 @@ export function Hero({ still }: { still: boolean }) {
             {site.location}
           </div>
           <a className="button primary" href="#events">
-            Explore Events <ArrowUpRight size={20} strokeWidth={2.2} />
+            Explore Events <ArrowUpRight size={21} />
           </a>
         </div>
-        <div className="hero-controls">
-          <a href="#about" className="scroll-link">
-            Scroll to explore <ArrowDown size={16} />
+        <div className="hero-controls micro">
+          <a href="#about" className="scroll-link" onClick={enter}>
+            <ArrowDown size={18} /> Scroll to explore
           </a>
-          <div className="switcher" role="group" aria-label="Change portal geometry">
-            <button
-              className="circle"
-              aria-label="Previous portal"
-              onClick={() => setIndex((index + 2) % 3)}
-            >
+          <div className="switcher" role="group" aria-label="Change portal">
+            <span aria-live="polite">
+              <span className="world-name">{worlds[index]}</span>
+              <b>{number(index)}</b>
+              <i />
+              03
+            </span>
+            <button className="circle" aria-label="Previous portal" onClick={() => cycle(-1)}>
               <ArrowLeft />
             </button>
-            <button
-              className="circle"
-              aria-label="Next portal"
-              onClick={() => setIndex((index + 1) % 3)}
-            >
+            <button className="circle" aria-label="Next portal" onClick={() => cycle(1)}>
               <ArrowRight />
             </button>
           </div>

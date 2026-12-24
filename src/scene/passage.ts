@@ -1,3 +1,4 @@
+import { interludes } from './interludes'
 import * as T from 'three'
 import { hypercube } from './hypercube'
 
@@ -57,11 +58,11 @@ function lattice() {
      vec4 mv=modelViewMatrix*vec4(p,1.);
      gl_Position=projectionMatrix*mv;
      gl_PointSize=clamp((3.+seed*4.+dust*5.+speed*8.)/max(.1,-mv.z),1.,6.);
-     float brightness=mix(.54*smoothstep(.02,.18,depth)*(1.-depth),.12+.09*stage,opening);
+     float brightness=mix(.54*smoothstep(.02,.18,depth)*(1.-depth),.08+.055*stage,opening);
      tint=mix(vec3(.11,.62,.65),vec3(1.,.32,.065),smoothstep(-.6,.65,sin(v*7.+t+travel)));
      #ifdef THREADS
      float glint=pow(.5+.5*cos(12.*a+v*9.-clock*2.),14.);
-     tint*=opening*(.10+.21*glint)*(.86+.14*sin(v*32.));
+     tint*=opening*(.042+.12*glint)*(.86+.14*sin(v*32.));
      #else
      tint*=brightness*(.68+seed)+dust*.27;
      #endif
@@ -101,6 +102,8 @@ function lattice() {
 export function mountPassage(canvas: HTMLCanvasElement) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
   const scene = new T.Scene()
+  const nets = interludes()
+  scene.add(nets.group)
   const camera = new T.PerspectiveCamera(50, 1, 0.08, 65)
   camera.position.z = 5
   const { mesh, threads, uniforms } = lattice()
@@ -142,7 +145,7 @@ export function mountPassage(canvas: HTMLCanvasElement) {
     const h = canvas.clientHeight,
       w = canvas.clientWidth
     const travel = scrollY / h
-    if (document.hidden || travel < 0.12 || now - last < 22) return
+    if (document.hidden || travel < 1.14 || now - last < 22) return
     threads.visible = travel > 0.88
     last = now
     const time = now * 0.001
@@ -188,7 +191,7 @@ export function mountPassage(canvas: HTMLCanvasElement) {
       gates.position.y = uniforms.mouse.value.y * 0.55
     }
     const rect = control.getBoundingClientRect()
-    const dock = T.MathUtils.smoothstep(travel, 0.96, 1.72)
+    const dock = T.MathUtils.smoothstep(travel, 1.32, 1.76)
     cube.group.visible = travel > 0.35 && rect.bottom > 0
     if (cube.group.visible) {
       const unit = (2 * 5 * Math.tan((camera.fov * Math.PI) / 360)) / h
@@ -204,12 +207,14 @@ export function mountPassage(canvas: HTMLCanvasElement) {
       cube.group.scale.setScalar(scale)
       cube.update(time, travel, uniforms.mouse.value)
     }
+    nets.update(time, uniforms.mouse.value, h)
     renderer.render(scene, camera)
   })
   return () => {
     window.removeEventListener('pointermove', move)
     observer.disconnect()
     renderer.setAnimationLoop(null)
+    nets.dispose()
     cube.dispose()
     gates.dispose()
     for (const object of [mesh, threads, gates]) {

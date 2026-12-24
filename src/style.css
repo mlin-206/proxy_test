@@ -16,9 +16,9 @@
   font-display: swap;
 }
 :root {
-  --ink: #041417;
-  --light: #f8f6ee;
-  --accent: #ff7e34;
+  --ink: #041316;
+  --light: #f4efe6;
+  --accent: #ff802f;
   --muted: #b4c8c7;
   --edge: clamp(24px, 5vw, 104px);
   --line: 1px solid #b2e2dd38;

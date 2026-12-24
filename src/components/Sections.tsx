@@ -6,12 +6,10 @@ import { Wordmark } from './Identity'
 
 export function About({ still }: { still: boolean }) {
   return (
-    <section id="about" className="block reveal">
+    <section id="about" tabIndex={-1} className="block reveal">
       <div className="split">
         <div>
-          <span className="micro label">
-            {site.location} · {site.date}
-          </span>
+          <span className="micro label">The fourth dimension</span>
           <Heading>About PROXY</Heading>
           <p>{site.about}</p>
           <p>{site.intro}</p>
@@ -50,9 +48,14 @@ export function Closing() {
   return (
     <div className="closing">
       <footer>
-        <Wordmark />
+        <a href="#home" className="return" aria-label="Return through the portal">
+          <Wordmark />
+        </a>
         <div className="micro">
           <span>© PROXY CSE · {site.location}</span>
+          <a href="/credits.txt" target="_blank" rel="noreferrer">
+            Credits
+          </a>
           <a href="#home">
             Back to top <ArrowUp size={17} />
           </a>

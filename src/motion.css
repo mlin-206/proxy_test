@@ -1,39 +1,16 @@
-.atmosphere {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  background: #041719;
-}
-.atmosphere:before {
-  position: absolute;
-  content: '';
-  inset: 0;
-  background: url(/nebula.webp) center/cover;
-  opacity: 0.38;
-}
+.atmosphere,
 .atmosphere canvas {
-  position: absolute;
+  position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-  background:
-    radial-gradient(
-      ellipse 62% 73% at var(--light-x, 85%) var(--light-y, 30%),
-      #0d61614f,
-      transparent
-    ),
-    radial-gradient(
-      ellipse 38% 67% at calc(100% - var(--light-x, 85%)) calc(100% - var(--light-y, 30%)),
-      #df5d1b29,
-      transparent
-    );
+  pointer-events: none;
+}
+.atmosphere {
+  background: radial-gradient(ellipse at 85% 40%, #0b3439, transparent 62%), #031013;
 }
 main {
   position: relative;
-}
-.hero {
-  mask-image: linear-gradient(black 81%, #000e 91%, transparent);
 }
 footer button {
   display: flex;
@@ -115,44 +92,6 @@ footer button:hover {
   white-space: nowrap;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .journey {
-    height: 200svh;
-    margin-bottom: -12svh;
-    min-height: calc(620px + 43svh);
-  }
-  .hero {
-    position: sticky;
-    top: 0;
-    --travel: 0;
-    --opacity: 1;
-    opacity: var(--opacity);
-  }
-  .hero-copy {
-    opacity: calc(1 - var(--travel) * 3.4);
-  }
-  .hero h1 .wordmark {
-    overflow: visible;
-  }
-  .hero h1 path {
-    translate: calc(var(--direction, 0) * var(--travel) * 110%)
-      calc(var(--direction, 0) * var(--travel) * -65%);
-    rotate: calc(var(--travel) * var(--direction, 0) * 20deg);
-  }
-  .hero h1 path:nth-child(1) {
-    --direction: -2;
-  }
-  .hero h1 path:nth-child(2) {
-    --direction: -1;
-  }
-  .hero h1 path:nth-child(4) {
-    --direction: 1;
-  }
-  .hero h1 path:nth-child(5) {
-    --direction: 2;
-  }
-  .hero-controls {
-    opacity: calc(1 - var(--travel) * 3.4);
-  }
   .fold {
     animation: turn-in 1.25s var(--ease) backwards;
     animation-play-state: paused;
@@ -165,11 +104,6 @@ footer button:hover {
       transform: perspective(950px) rotateY(70deg) rotateZ(-92deg) scale(0.45);
       opacity: 0;
     }
-  }
-}
-@media (max-height: 560px) and (orientation: landscape) and (prefers-reduced-motion: no-preference) {
-  .journey {
-    min-height: calc(360px + 43svh);
   }
 }
 .lightbox[open] img {
