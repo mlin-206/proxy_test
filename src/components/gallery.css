@@ -176,7 +176,7 @@
   opacity: 1;
 }
 .filmstrip button[aria-pressed='true']:before {
-  transform: rotate(90deg);
+  transform: rotate(0deg);
   border-color: var(--accent);
 }
 @media (max-width: 760px) {
@@ -235,5 +235,19 @@
   }
   .filmstrip button {
     width: min(6vw, 7svh);
+  }
+}
+@media (min-width: 761px) and (min-height: 620px) {
+  #glimpses {
+    padding-block: clamp(26px, 4svh, 60px);
+  }
+  #glimpses .archive-heading h2 {
+    font-size: min(5vw, 6.8svh);
+  }
+  .gallery {
+    width: min(63%, 60svh);
+  }
+  .filmstrip {
+    margin-top: 3svh;
   }
 }

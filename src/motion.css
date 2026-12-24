@@ -12,100 +12,6 @@
 main {
   position: relative;
 }
-footer button {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  text-transform: inherit;
-  padding: 12px 0;
-}
-footer button:hover {
-  color: var(--accent);
-}
-@media (max-width: 640px) {
-  footer .micro {
-    flex-wrap: wrap;
-    row-gap: 12px;
-  }
-  footer button {
-    order: 3;
-  }
-}
-
-/* Nested Penrose beams */
-.impossible {
-  perspective: 1200px;
-}
-.impossible svg {
-  width: 95%;
-  overflow: visible;
-  transition: transform 1.25s var(--ease);
-}
-.impossible[aria-pressed='true'] svg {
-  transform: rotateY(180deg) rotateZ(120deg);
-}
-.impossible .micro {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 10px;
-}
-.impossible:hover .micro,
-.impossible[aria-pressed='true'] .micro {
-  color: var(--accent);
-}
-.beam-glint {
-  stroke-dasharray: 50 790;
-}
-.entered .beam {
-  animation: interlock 1.6s var(--ease) backwards;
-}
-.entered .beam-glint {
-  animation: glint 4s linear infinite;
-}
-.entered .inset-loop {
-  animation: recurse 10s cubic-bezier(0.78, 0, 0.22, 1) infinite;
-}
-@keyframes interlock {
-  from {
-    opacity: 0;
-    transform: translate(-70px, -130px) rotate(78deg);
-  }
-}
-@keyframes glint {
-  to {
-    stroke-dashoffset: -840;
-  }
-}
-@keyframes recurse {
-  0%,
-  24% {
-    rotate: 0deg;
-  }
-  75%,
-  100% {
-    rotate: 120deg;
-  }
-}
-.impossible .micro {
-  white-space: nowrap;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .fold {
-    animation: turn-in 1.25s var(--ease) backwards;
-    animation-play-state: paused;
-  }
-  .entered .fold {
-    animation-play-state: running;
-  }
-  @keyframes turn-in {
-    from {
-      transform: perspective(950px) rotateY(70deg) rotateZ(-92deg) scale(0.45);
-      opacity: 0;
-    }
-  }
-}
 .lightbox[open] img {
   animation: frame-in 0.6s var(--ease);
 }
@@ -163,18 +69,6 @@ footer button:hover {
   }
   .filmstrip.entered > :nth-child(n + 6) {
     animation-delay: 0.42s;
-  }
-  .contact-end i {
-    animation: flip-star 6s cubic-bezier(0.82, 0, 0.23, 1) infinite;
-  }
-  @keyframes flip-star {
-    50% {
-      rotate: 225deg;
-      scale: 0.72;
-    }
-    100% {
-      rotate: 450deg;
-    }
   }
   @keyframes letter-in {
     from {

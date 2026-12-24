@@ -18,43 +18,28 @@ window.PROXY = {
   ],
 
   // Categories are generated automatically. Leave registrationUrl empty for
-  // email enquiries. Add fee, deadline, team size etc. as rows in details.
+  // email enquiries. Keep descriptions to one sentence.
   // Available art styles: fold, orbit, wave, knot, grid, pulse.
   events: [
     {
       title: '18-Hour Hackathon',
       category: 'Competitions',
       art: 'fold',
-      description:
-        'Take a problem from the first sketch to a working prototype in 18 hours. Choose a domain, form a team and build through a series of timed milestones and surprise challenges.',
-      details: [
-        ['Duration', '18 hours'],
-        ['Domains', 'Agritech, fintech, smart systems, Web3 and cybersecurity'],
-      ],
+      description: 'Turn a problem into a working prototype with your team in 18 hours.',
       registrationUrl: '',
     },
     {
       title: 'Build and Battle',
       category: 'Competitions',
       art: 'grid',
-      description:
-        'Design and train a bot, then send it into head-to-head matches. Each round puts your team’s decisions about strategy, logic and machine learning to the test.',
-      details: [
-        ['Format', 'Team bot battles'],
-        ['Focus', 'AI, machine learning and game strategy'],
-      ],
+      description: 'Train a bot and pit it against rival teams in head-to-head matches.',
       registrationUrl: '',
     },
     {
       title: 'Code Games',
       category: 'Competitions',
       art: 'wave',
-      description:
-        'Race through coding puzzles, logic challenges and interactive rounds. Divide the problems among teammates and decide where to spend your time to score the most points.',
-      details: [
-        ['Format', 'Team competition'],
-        ['Focus', 'Coding and problem solving'],
-      ],
+      description: 'Team up to solve coding puzzles and logic challenges against the clock.',
       registrationUrl: '',
     },
   ],

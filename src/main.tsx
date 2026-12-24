@@ -1,4 +1,3 @@
-import { Interlude } from './components/Interlude'
 import { About, Sponsors, Closing } from './components/Sections'
 import { Events, PreEvents } from './components/Events'
 import { Gallery } from './components/Gallery'
@@ -49,17 +48,11 @@ function App() {
       <main>
         <Hero still={still} />
         <About still={still} />
-        <Interlude index={0} />
         <Events />
-        <Interlude index={1} />
         <Gallery still={still} />
-        <Interlude index={2} />
         <PreEvents />
-        <Interlude index={3} />
         <Sponsors />
-        <Interlude index={4} />
-        <Contact still={still} />
-        <Interlude index={5} />
+        <Contact />
         <Closing />
       </main>
     </>

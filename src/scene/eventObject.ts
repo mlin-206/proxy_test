@@ -31,16 +31,7 @@ function studioReflection() {
   return texture
 }
 
-export function mountEventObject(canvas: HTMLCanvasElement, art: FestivalEvent['art']) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65))
-  renderer.setClearColor(0, 0)
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.28
-  const scene = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 50)
-  camera.position.set(4.5, 3.4, 6.2)
-  camera.lookAt(0, 0, 0)
+export function exhibition() {
   const reflection = studioReflection()
   const metal = (color: string) => new THREE.MeshMatcapMaterial({ color, matcap: reflection })
   const bronze = metal('#ff862e')
@@ -105,80 +96,14 @@ export function mountEventObject(canvas: HTMLCanvasElement, art: FestivalEvent['
     }
     return object
   }
-  const models = new Map<FestivalEvent['art'], THREE.Group>()
-  let object = build(art)
-  models.set(art, object)
-  scene.add(object)
-  const preference = matchMedia('(prefers-reduced-motion: reduce)')
-  const newScale = new THREE.Vector3(1, 1, 1)
-  let frameId = 0,
-    previous = 0,
-    visible = false
-  function draw(now: number) {
-    frameId = 0
-    if (visible && !document.hidden && !preference.matches) {
-      const dt = Math.min((now - previous) / 1000, 0.04)
-      object.scale.lerp(newScale, 1 - Math.exp(-8 * dt))
-      object.rotation.y += Math.min((now - previous) / 1000, 0.04) * 0.22
-      frameId = requestAnimationFrame(draw)
-    }
-    previous = now
-    renderer.render(scene, camera)
-    canvas.style.opacity = '1'
-    canvas.previousElementSibling?.setAttribute('hidden', '')
+  return {
+    build,
+    dispose() {
+      reflection.dispose()
+      geometry.dispose()
+      silver.dispose()
+      bronze.dispose()
+      graphite.dispose()
+    },
   }
-  function restart() {
-    cancelAnimationFrame(frameId)
-    if (visible && !document.hidden) draw(performance.now())
-  }
-  const viewport = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    restart()
-  })
-  const resize = new ResizeObserver(() => {
-    const { clientWidth: w, clientHeight: h } = canvas
-    if (!w || !h) return
-    renderer.setSize(w, h, false)
-    camera.aspect = w / h
-    camera.updateProjectionMatrix()
-    cancelAnimationFrame(frameId)
-    draw(performance.now())
-  })
-  viewport.observe(canvas)
-  resize.observe(canvas)
-  preference.addEventListener('change', restart)
-  document.addEventListener('visibilitychange', restart)
-  function dispose() {
-    viewport.disconnect()
-    resize.disconnect()
-    preference.removeEventListener('change', restart)
-    document.removeEventListener('visibilitychange', restart)
-    cancelAnimationFrame(frameId)
-    const geometries = new Set<THREE.BufferGeometry>([geometry])
-    const materials = new Set<THREE.Material>([silver, bronze, graphite])
-    models.forEach((model) =>
-      model.traverse((node) => {
-        if (node instanceof THREE.Mesh) {
-          geometries.add(node.geometry)
-          materials.add(node.material)
-        }
-      }),
-    )
-    geometries.forEach((item) => item.dispose())
-    materials.forEach((item) => item.dispose())
-    reflection.dispose()
-    renderer.dispose()
-    renderer.forceContextLoss()
-  }
-  function select(shape: FestivalEvent['art']) {
-    if (shape === art) return
-    scene.remove(object)
-    art = shape
-    object = models.get(shape) ?? build(shape)
-    models.set(shape, object)
-    object.scale.setScalar(preference.matches ? 1 : 0.78)
-    scene.add(object)
-    restart()
-  }
-  return { select, dispose }
 }

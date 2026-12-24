@@ -110,9 +110,6 @@ export function Gallery({ still }: { still: boolean }) {
             </button>
           ))}
         </div>
-        <p className="photo-caption" key={images[index].src}>
-          {images[index].caption}
-        </p>
         <div className="archive-dots" aria-hidden="true">
           {images.map(({ src }, i) => (
             <i key={src} className={i === index ? 'current' : ''} />

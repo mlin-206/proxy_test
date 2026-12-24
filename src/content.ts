@@ -3,7 +3,6 @@ export type FestivalEvent = {
   category: string
   art: 'fold' | 'orbit' | 'wave' | 'grid' | 'knot' | 'pulse'
   description: string
-  details?: [string, string][]
   registrationUrl?: string
 }
 

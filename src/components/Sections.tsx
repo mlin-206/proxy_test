@@ -8,13 +8,13 @@ export function About({ still }: { still: boolean }) {
   return (
     <section id="about" tabIndex={-1} className="block reveal">
       <div className="split">
-        <div>
+        <Perspective still={still} />
+        <div className="about-copy">
           <span className="micro label">The fourth dimension</span>
           <Heading>About PROXY</Heading>
           <p>{site.about}</p>
           <p>{site.intro}</p>
         </div>
-        <Perspective still={still} />
       </div>
       <dl className="metrics">
         {site.stats.map(([value, label], i) => (
