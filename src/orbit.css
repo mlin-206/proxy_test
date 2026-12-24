@@ -109,71 +109,6 @@ h1 sup {
   animation: reveal 1s 0.5s backwards;
 }
 .scroll-link {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-}
-.hero-controls {
-  font:
-    12px Space,
-    monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-}
-.festival-meta {
-  font-size: clamp(15px, 1.22vw, 21px);
-  font-weight: 600;
-  gap: 10px;
-  animation: reveal 1s 0.22s both;
-}
-.festival-meta svg {
-  width: 18px;
-  color: var(--accent);
-}
-.festival-meta i {
-  width: 1px;
-  height: 16px;
-  background: #fff6;
-  margin: 0 10px;
-}
-.hero-copy .button {
-  position: absolute;
-  top: calc(100% + 5svh);
-  left: 50%;
-  translate: -50%;
-  animation: reveal 1s 0.32s backwards;
-  background: #ff792e;
-  height: 56px;
-  padding: 0 29px;
-  box-shadow:
-    inset 0 1px #ffbe91,
-    0 4px 34px #fb64192e;
-}
-.hero-copy .button:hover {
-  background: #ffa567;
-}
-.hero-controls {
-  position: absolute;
-  bottom: 5%;
-  inset-inline: var(--edge);
-  justify-content: flex-end;
-  font-size: 11px;
-  animation: reveal 1s 0.5s backwards;
-}
-.coordinates {
-  display: grid;
-  gap: 5px;
-  opacity: 1;
-}
-.coordinates span {
-  color: #ff995e;
-}
-.coordinates strong {
-  font: 500 13px Unbounded;
-  letter-spacing: 0.06em;
-}
-.scroll-link {
   position: absolute;
   left: 50%;
   translate: -50%;
@@ -233,7 +168,6 @@ header .button svg {
     height: 22px;
     width: 22px;
   }
-
 }
 @media (max-height: 560px) and (orientation: landscape) {
   .hero {
@@ -399,29 +333,101 @@ footer .wordmark {
   }
 }
 .perspective {
-  width:48%;aspect-ratio:1.15;position:relative;display:grid;place-items:center;
+  width: 48%;
+  aspect-ratio: 1.15;
+  position: relative;
+  display: grid;
+  place-items: center;
 }
-.perspective img {width:100%;pointer-events:none}
-.hyper-control {display:none}
-body:has(.atmosphere .active) .perspective img {visibility:hidden}
+.perspective img {
+  width: 100%;
+  pointer-events: none;
+}
+.hyper-control {
+  display: none;
+}
+body:has(.atmosphere .active) .perspective img {
+  visibility: hidden;
+}
 body:has(.atmosphere .active) .hyper-control {
-  display:flex;position:absolute;inset:0;align-items:end;justify-content:center;
-  gap:9px;cursor:grab;touch-action:pan-y;color:#ffcaa7;
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: end;
+  justify-content: center;
+  gap: 9px;
+  cursor: grab;
+  touch-action: pan-y;
+  color: #ffcaa7;
 }
-.hyper-control:active{cursor:grabbing}
-.metrics{display:flex;flex-wrap:wrap;margin:6vw 0 0;gap:28px 14px;justify-content:space-between}
-.metrics div{display:flex;flex-direction:column-reverse;gap:10px}
-.entered .metrics div{animation:reveal .7s var(--ease) backwards}
-.metrics dd{font:500 clamp(20px,2.6vw,46px) Unbounded;color:#ff985e}
-.metrics dt{font:12px Space;text-transform:uppercase;letter-spacing:.06em}
-@media(max-width:740px){
-.perspective{width:100%;aspect-ratio:1}
-.metrics div{width:46%}
-.metrics dt{font-size:10px}
+.hyper-control:active {
+  cursor: grabbing;
 }
-@media(prefers-reduced-motion:no-preference){
-.hero h1 path {transform-box:fill-box; transform-origin:center;animation:land 1.45s var(--ease) backwards}
-.hero h1 path:nth-child(2),.hero h1 path:nth-child(4){animation-delay:.09s}
-.hero h1 path:nth-child(3){animation-delay:.18s}
-@keyframes land{from{opacity:0;transform:perspective(500px) translateZ(250px) rotateX(90deg)}}
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 6vw 0 0;
+  gap: 28px 14px;
+  justify-content: space-between;
+}
+.metrics div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+}
+.entered .metrics div {
+  animation: reveal 0.7s var(--ease) backwards;
+}
+.metrics dd {
+  font: 500 clamp(20px, 2.6vw, 46px) Unbounded;
+  color: #ff985e;
+}
+.metrics dt {
+  font: 12px Space;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+@media (max-width: 740px) {
+  .perspective {
+    width: 100%;
+    aspect-ratio: 1;
+  }
+  .metrics div {
+    width: 46%;
+  }
+  .metrics dt {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: land 1.45s var(--ease) backwards;
+  }
+  .hero h1 path:nth-child(2),
+  .hero h1 path:nth-child(4) {
+    animation-delay: 0.09s;
+  }
+  .hero h1 path:nth-child(3) {
+    animation-delay: 0.18s;
+  }
+  @keyframes land {
+    from {
+      opacity: 0;
+      transform: perspective(500px) translateZ(250px) rotateX(90deg);
+    }
+  }
+}
+
+@media (max-width: 740px) {
+  #about .split {
+    flex-direction: column-reverse;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atmosphere.failed + header + main .journey {
+    height: 125svh;
+    margin-bottom: 0;
+  }
 }

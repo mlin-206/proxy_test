@@ -1,9 +1,10 @@
 import * as T from 'three'
+import { fragments } from './fragments'
 
 // The disk is sampled in polar coordinates. Bend the far side around the
 // silhouette so both edges of the accretion disk remain visible.
 const fragmentShader = `
-uniform float time, ratio, radius, phase, zoom;
+uniform float time, ratio, radius, phase, zoom, pulse;
 uniform vec2 mouse;
 varying vec2 coord;
 float hash(vec2 p){
@@ -28,7 +29,7 @@ void main(){
   float a=atan(p.y,p.x);
   float r=length(p);
   float warp=.12*sin(phase*1.57)*sin(3.*a+time*.24)+.20*sin(phase*.785)*cos(4.*a-time*.17);
-  float d=r-1.+warp;
+  float d=r-1.+warp+.045*pulse*sin(8.*a+time*3.);
   float grain=hash(gl_FragCoord.xy);
   float n=filaments(d,a);
   float glow=.041/(abs(d+.01*(n-.5))+.018);
@@ -40,7 +41,7 @@ void main(){
   float streak=filaments(h*.42,p.x*.5);
   float disc=(.065/(h+.042)+.27*exp(-h))*pow(streak*2.,2.);
   disc*=smoothstep(.84,1.29,abs(p.x))*exp(-max(abs(p.x)-1.3,0.)*.75);
-  float light=(disc+glow)*(1.+.17*grain);
+  float light=(disc+glow+.32*pulse*exp(-abs(r-2.+pulse*1.17)*55.))*(1.+.17*grain);
   vec3 fire=vec3(1.65,.54,.14)*light+vec3(.3,.52,.48)*pow(light,2.);
   fire=mix(fire,fire.bgr, .87*smoothstep(0.,1.,phase)*(1.-smoothstep(1.,2.,phase)));
   float alpha=max(1.-smoothstep(-.01,.025,d),min(1.,light*1.85));
@@ -54,6 +55,7 @@ export function mountScene(canvas: HTMLCanvasElement, mode: { current: number })
   camera.position.z = 5
   const uniforms = {
     time: { value: 0 },
+    pulse: { value: 0 },
     ratio: { value: 1 },
     radius: { value: 0.29 },
     phase: { value: 0 },
@@ -70,7 +72,14 @@ export function mountScene(canvas: HTMLCanvasElement, mode: { current: number })
     void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     }),
   )
-  scene.add(disk)
+  disk.renderOrder = -2
+  const shards = fragments()
+  scene.add(disk, shards.mesh)
+  function burst() {
+    uniforms.pulse.value = 1
+  }
+  const hero = canvas.closest('section')!
+  hero.addEventListener('pointerdown', burst)
 
   // A Clifford torus rotated in the XW plane, then projected into 3D.
   const count = 4200
@@ -119,6 +128,9 @@ export function mountScene(canvas: HTMLCanvasElement, mode: { current: number })
     const t = now * 0.001,
       travel = scrollY / canvas.clientHeight
     uniforms.time.value = t
+    uniforms.pulse.value *= 0.92
+    shards.animate(t, camera.aspect, uniforms.mouse.value, travel, uniforms.pulse.value)
+
     uniforms.zoom.value = 1 + travel * travel * 12
     uniforms.phase.value += (mode.current - uniforms.phase.value) * 0.065
     uniforms.mouse.value.lerp(pointer, 0.045)
@@ -138,6 +150,8 @@ export function mountScene(canvas: HTMLCanvasElement, mode: { current: number })
     renderer.render(scene, camera)
   })
   return () => {
+    hero.removeEventListener('pointerdown', burst)
+    shards.dispose()
     observer.disconnect()
     window.removeEventListener('pointermove', move)
     renderer.setAnimationLoop(null)

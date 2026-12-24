@@ -16,4 +16,4 @@ Edit **public/config.js** for the festival edition, month, venue, copy, statisti
 
 The local Figma archive informed the palette, emblem, programme and archive photography. The opening scene uses a GLSL accretion disk and a projected Clifford torus. Switch between three realities with the arrow buttons. Scroll to travel through the disk. The eclipse WebPs are static renders for reduced motion and WebGL fallback. The programme pairs selectable events with Three.js objects, and the gallery supports swiping, keyboard navigation and enlarged photos.
 
-The About diagram uses five entries from `stats` for the bottom, right, left, center and top faces, in that order. Keep labels short so they fit on phones. The Contact form opens an email draft addressed to `contact.email`. Visitors send the message in their own email app.
+The tunnel leads to a projected hypercube. Drag horizontally or activate Rotate 4D to turn it. The About section lists each entry from `stats` below the projection. Keep labels short so they fit on phones. The Contact form opens an email draft addressed to `contact.email`. Visitors send the message in their own email app.

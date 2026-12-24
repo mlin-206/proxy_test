@@ -19,7 +19,12 @@ export function About({ still }: { still: boolean }) {
         <Perspective still={still} />
       </div>
       <dl className="metrics">
-        {site.stats.map(([value,label],i)=><div key={label} style={{animationDelay:i*.1+'s'}}><dt>{label}</dt><dd>{value}</dd></div>)}
+        {site.stats.map(([value, label], i) => (
+          <div key={label} style={{ animationDelay: i * 0.1 + 's' }}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
       </dl>
     </section>
   )
