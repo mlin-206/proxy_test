@@ -1,8 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { ArrowLeft, ArrowRight, Expand, Pause, Play, X } from 'lucide-react'
 import { site, number } from '../content'
 import { Heading } from './Heading'
 import './gallery.css'
+
+function tilt(e: PointerEvent<HTMLDivElement>) {
+  if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const { left, top, width, height } = e.currentTarget.getBoundingClientRect()
+  e.currentTarget.style.setProperty('--tilt-x', (((e.clientY - top) / height - 0.5) * 2).toFixed(3))
+  e.currentTarget.style.setProperty('--tilt-y', (((e.clientX - left) / width - 0.5) * 2).toFixed(3))
+}
 
 export function Gallery({ still }: { still: boolean }) {
   const images = site.gallery
@@ -11,9 +18,11 @@ export function Gallery({ still }: { still: boolean }) {
   const [visible, setVisible] = useState(false)
   const track = useRef<HTMLDivElement>(null)
   const modal = useRef<HTMLDialogElement>(null)
+  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => {
     if (still) setPlay(false)
   }, [still])
+  useEffect(() => () => clearTimeout(settle.current), [])
   useEffect(() => {
     if (!track.current) return
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
@@ -27,7 +36,7 @@ export function Gallery({ still }: { still: boolean }) {
     const el = track.current!
     const instant = modal.current?.open || still || Math.abs(target - i) > 1
     el.scrollTo({ left: i * el.clientWidth, behavior: instant ? 'instant' : 'smooth' })
-    if (instant) setIndex(i)
+    setIndex(i)
   }
   useEffect(() => {
     if (!play || !visible || images.length < 2) return
@@ -64,7 +73,14 @@ export function Gallery({ still }: { still: boolean }) {
         <span>Moments from previous editions</span>
         <Heading>Glimpses</Heading>
       </div>
-      <div className="archive">
+      <div
+        className="archive"
+        onPointerMove={tilt}
+        onPointerLeave={(e) => {
+          e.currentTarget.style.removeProperty('--tilt-x')
+          e.currentTarget.style.removeProperty('--tilt-y')
+        }}
+      >
         {images.length > 1 &&
           [-1, 1].map((direction) => {
             const next = (index + images.length + direction) % images.length
@@ -88,9 +104,12 @@ export function Gallery({ still }: { still: boolean }) {
           onPointerDown={() => setPlay(false)}
           onScroll={(e) => {
             const el = e.currentTarget
-            setIndex(
-              Math.max(0, Math.min(images.length - 1, Math.round(el.scrollLeft / el.clientWidth))),
-            )
+            clearTimeout(settle.current)
+            settle.current = setTimeout(() => {
+              setIndex(
+                Math.max(0, Math.min(images.length - 1, Math.round(el.scrollLeft / el.clientWidth))),
+              )
+            }, 140)
           }}
         >
           {images.map(({ src, caption }, i) => (

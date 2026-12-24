@@ -12,6 +12,8 @@ vec3 curve(float u,float t){
   vec4 p=vec4(.83*cos(2.*u),.83*sin(2.*u),.558*cos(3.*u),.558*sin(3.*u));
   p.xw=turn(.14+.28*sin(t)+pointer.x*.54)*p.xw;
   p.yz=turn(.23+.22*cos(t*.85)+pointer.y*.51)*p.yz;
+  p.zw=turn(.3*travel+pointer.y*.32)*p.zw;
+  p.xy=turn(-.22*travel+pointer.x*.36)*p.xy;
   return 1.63*p.xyz/(1.64-p.w);
 }
 void main(){
@@ -56,7 +58,7 @@ void main(){
   c+=strip(pulse-.5,.045)*vec3(1.,.43,.11)*.8;
   gl_FragColor=vec4(c,1.);
 }`
-export function mountFold(canvas: HTMLCanvasElement, still: boolean) {
+export function mountFold(canvas: HTMLCanvasElement, still: boolean, onLost?: () => void) {
   const context = canvas.getContext('webgl2', { alpha: true })
   if (!context) return
   const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true })
@@ -75,8 +77,10 @@ export function mountFold(canvas: HTMLCanvasElement, still: boolean) {
   const quad = new THREE.PlaneGeometry(1, 1, 280, 40)
   scene.add(new THREE.Mesh(quad, material))
   let frame = 0,
-    last = 0
+    last = 0,
+    lost = false
   function draw(now: number) {
+    if (lost) return
     if (!still) frame = requestAnimationFrame(draw)
     if (!still && now - last < 30) return
     uniforms.time.value += still ? 0 : Math.min((now - last) * 0.001, 0.08)
@@ -102,12 +106,19 @@ export function mountFold(canvas: HTMLCanvasElement, still: boolean) {
     cancelAnimationFrame(frame)
     if (entry.isIntersecting) draw(performance.now())
   })
+  function contextLost() {
+    lost = true
+    cancelAnimationFrame(frame)
+    onLost?.()
+  }
   visible.observe(canvas)
+  canvas.addEventListener('webglcontextlost', contextLost)
   canvas.addEventListener('pointermove', move)
   return () => {
     visible.disconnect()
     resize.disconnect()
     cancelAnimationFrame(frame)
+    canvas.removeEventListener('webglcontextlost', contextLost)
     canvas.removeEventListener('pointermove', move)
     quad.dispose()
     material.dispose()

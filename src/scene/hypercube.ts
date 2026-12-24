@@ -33,27 +33,48 @@ export function hypercube(control: HTMLButtonElement) {
     offset = 0,
     held = false,
     start = 0,
-    base = 0
+    lastX = 0,
+    lastMove = 0,
+    base = 0,
+    velocity = 0
   const down = (e: PointerEvent) => {
-    start = e.clientX
+    start = lastX = e.clientX
     base = drag
+    velocity = 0
     held = true
     control.setPointerCapture(e.pointerId)
+    control.classList.add('dragging')
   }
   const move = (e: PointerEvent) => {
-    if (held) drag = base + (e.clientX - start) * 0.016
+    if (!held) return
+    velocity = (e.clientX - lastX) * 0.016
+    lastX = e.clientX
+    lastMove = performance.now()
+    drag = base + (e.clientX - start) * 0.016
   }
   const up = () => {
+    if (performance.now() - lastMove > 90) velocity = 0
     held = false
+    control.classList.remove('dragging')
   }
   const turn = (e: MouseEvent) => {
     if (!e.detail || Math.abs(e.clientX - start) < 5) drag += Math.PI / 2
+  }
+  const key = (e: KeyboardEvent) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    drag += e.key === 'ArrowRight' ? Math.PI / 10 : -Math.PI / 10
   }
   control.addEventListener('pointerdown', down)
   control.addEventListener('pointermove', move)
   control.addEventListener('lostpointercapture', up)
   control.addEventListener('click', turn)
+  control.addEventListener('keydown', key)
   function update(time: number, scroll: number, pointer: T.Vector2) {
+    if (!held) {
+      drag += velocity
+      velocity *= 0.9
+    }
     offset += (drag - offset) * 0.14
     const a = time * 0.29 + offset + scroll * 0.8
     const b = Math.sin(time * 0.36) * 0.62 + offset * 0.42
@@ -102,6 +123,8 @@ export function hypercube(control: HTMLButtonElement) {
       control.removeEventListener('pointermove', move)
       control.removeEventListener('lostpointercapture', up)
       control.removeEventListener('click', turn)
+      control.removeEventListener('keydown', key)
+      control.classList.remove('dragging')
       for (const mesh of [beams, joints, signals]) {
         mesh.geometry.dispose()
         mesh.material.dispose()

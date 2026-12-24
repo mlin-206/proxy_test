@@ -111,15 +111,24 @@ export function mountEventObject(canvas: HTMLCanvasElement, art: FestivalEvent['
   scene.add(object)
   const preference = matchMedia('(prefers-reduced-motion: reduce)')
   const newScale = new THREE.Vector3(1, 1, 1)
+  const pointer = new THREE.Vector2()
+  const lean = new THREE.Vector2()
+  const aim = (e: PointerEvent) => pointer.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5)
+  window.addEventListener('pointermove', aim, { passive: true })
   let frameId = 0,
     previous = 0,
-    visible = false
+    visible = false,
+    lost = false
   function draw(now: number) {
     frameId = 0
+    if (lost) return
     if (visible && !document.hidden && !preference.matches) {
       const dt = Math.min((now - previous) / 1000, 0.04)
       object.scale.lerp(newScale, 1 - Math.exp(-8 * dt))
-      object.rotation.y += Math.min((now - previous) / 1000, 0.04) * 0.22
+      lean.lerp(pointer, 1 - Math.exp(-4 * dt))
+      object.rotation.y += dt * 0.22
+      object.rotation.x = lean.y * 0.42
+      object.rotation.z = -lean.x * 0.26
       frameId = requestAnimationFrame(draw)
     }
     previous = now
@@ -129,7 +138,14 @@ export function mountEventObject(canvas: HTMLCanvasElement, art: FestivalEvent['
   }
   function restart() {
     cancelAnimationFrame(frameId)
-    if (visible && !document.hidden) draw(performance.now())
+    if (!lost && visible && !document.hidden) draw(performance.now())
+  }
+  function contextLost() {
+    lost = true
+    cancelAnimationFrame(frameId)
+    frameId = 0
+    canvas.style.opacity = '0'
+    canvas.previousElementSibling?.removeAttribute('hidden')
   }
   const viewport = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
@@ -148,11 +164,14 @@ export function mountEventObject(canvas: HTMLCanvasElement, art: FestivalEvent['
   resize.observe(canvas)
   preference.addEventListener('change', restart)
   document.addEventListener('visibilitychange', restart)
+  canvas.addEventListener('webglcontextlost', contextLost)
   function dispose() {
     viewport.disconnect()
     resize.disconnect()
     preference.removeEventListener('change', restart)
     document.removeEventListener('visibilitychange', restart)
+    window.removeEventListener('pointermove', aim)
+    canvas.removeEventListener('webglcontextlost', contextLost)
     cancelAnimationFrame(frameId)
     const geometries = new Set<THREE.BufferGeometry>([geometry])
     const materials = new Set<THREE.Material>([silver, bronze, graphite])

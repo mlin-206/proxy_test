@@ -32,26 +32,10 @@
 main {
   position: relative;
 }
-.hero {
-  mask-image: linear-gradient(black 81%, #000e 91%, transparent);
-}
-footer button {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  text-transform: inherit;
-  padding: 12px 0;
-}
-footer button:hover {
-  color: var(--accent);
-}
 @media (max-width: 640px) {
   footer .micro {
     flex-wrap: wrap;
     row-gap: 12px;
-  }
-  footer button {
-    order: 3;
   }
 }
 
@@ -62,10 +46,13 @@ footer button:hover {
 .impossible svg {
   width: 95%;
   overflow: visible;
-  transition: transform 1.25s var(--ease);
+  transform: rotateY(calc(var(--flip-y, 0deg) + var(--tilt-y, 0) * 8deg))
+    rotateX(calc(var(--tilt-x, 0) * -6deg)) rotateZ(var(--flip-z, 0deg));
+  transition: transform 0.55s var(--ease);
 }
 .impossible[aria-pressed='true'] svg {
-  transform: rotateY(180deg) rotateZ(120deg);
+  --flip-y: 180deg;
+  --flip-z: 120deg;
 }
 .impossible .micro {
   display: flex;

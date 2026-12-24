@@ -137,16 +137,33 @@ export function mountScene(canvas: HTMLCanvasElement, mode: { current: number })
     const angle = t * 0.12 + uniforms.phase.value + travel * 4
     const c = Math.cos(angle),
       s = Math.sin(angle)
+    const twist = travel * 1.35 + uniforms.mouse.value.x * 0.45
+    const tc = Math.cos(twist),
+      ts = Math.sin(twist)
+    const fold = travel * 0.9 - uniforms.mouse.value.y * 0.35
+    const fc = Math.cos(fold),
+      fs = Math.sin(fold)
     for (let i = 0; i < count; i++) {
       const j = i * 4,
         x = source[j],
+        y = source[j + 1],
+        z = source[j + 2],
         w = source[j + 3]
-      const k = 3.5 / (1.75 - x * s - w * c)
-      position.setXYZ(i, k * (x * c - w * s), k * source[j + 1], k * source[j + 2])
+      const x1 = x * c - w * s,
+        w1 = x * s + w * c
+      const y1 = y * tc - z * ts,
+        z1 = y * ts + z * tc
+      const z2 = z1 * fc - w1 * fs,
+        w2 = z1 * fs + w1 * fc
+      const k = 3.5 / (1.75 - w2)
+      position.setXYZ(i, k * x1, k * y1, k * z2)
     }
     position.needsUpdate = true
     field.rotation.set(0.35 + uniforms.mouse.value.y, 0.25 + uniforms.mouse.value.x, t * 0.04)
     camera.position.z = 5 - travel * 4
+    camera.position.x += (uniforms.mouse.value.x * 0.55 - camera.position.x) * 0.08
+    camera.position.y += (uniforms.mouse.value.y * 0.35 - camera.position.y) * 0.08
+    camera.lookAt(0, 0, 0)
     renderer.render(scene, camera)
   })
   return () => {

@@ -16,9 +16,9 @@
   letter-spacing: 0.28em;
 }
 #contact h2 {
-  font-weight: 250;
-  font-size: clamp(52px, 6.45vw, 106px);
-  letter-spacing: -0.02em;
+  font-weight: 570;
+  font-size: clamp(30px, 5vw, 86px);
+  letter-spacing: -0.055em;
   line-height: 1.04;
   margin-top: 20px;
 }
@@ -50,6 +50,9 @@
   inset: 0;
   height: 100%;
   width: 100%;
+}
+.fold:not(.active) canvas {
+  visibility: hidden;
 }
 .contact-grid {
   display: grid;
@@ -222,9 +225,6 @@
   .contact-intro {
     min-height: 0;
     padding: 32px 0;
-  }
-  #contact h2 {
-    font-size: 8.8vw;
   }
   #contact p {
     font-size: 15px;

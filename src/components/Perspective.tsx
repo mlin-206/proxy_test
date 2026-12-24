@@ -5,8 +5,12 @@ export function Perspective({ still }: { still: boolean }) {
     <div className="perspective">
       <img src="/fold.webp" alt="" />
       {!still && (
-        <button type="button" className="hyper-control micro" aria-label="Rotate the hypercube">
-          <Rotate3D size={18} /> Rotate 4D
+        <button
+          type="button"
+          className="hyper-control micro"
+          aria-label="Rotate the hypercube — drag, click, or use the arrow keys"
+        >
+          <Rotate3D size={18} /> Drag to turn 4D
         </button>
       )}
     </div>

@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { Brand } from './Identity'
 
-const links = ['Home', 'About', 'Events', 'Glimpses', 'Pre-events', 'Sponsors']
+const links = ['Home', 'About', 'Events', 'Glimpses', 'Pre-events', 'Sponsors', 'Contact']
 export function Navigation() {
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const [scroll, setScroll] = useState(false)
   const [active, setActive] = useState('home')
   useEffect(() => {
-    const sections = [...document.querySelectorAll('section[id]')]
+    const sections = [...document.querySelectorAll<HTMLElement>('#home, main section[id]')]
     function update() {
       setScroll(window.scrollY > 32)
       setActive(
@@ -21,13 +21,34 @@ export function Navigation() {
     window.addEventListener('scroll', update, { passive: true })
     return () => window.removeEventListener('scroll', update)
   }, [])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return
+    const root = document.documentElement
+    const page = document.querySelector('main')
+    const y = window.scrollY
+    root.classList.add('menu-open')
+    page?.setAttribute('inert', '')
+    document.body.style.top = `-${y}px`
     document.querySelector<HTMLAnchorElement>('#menu a')?.focus({ preventScroll: true })
     const close = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpen(false)
         trigger.current?.focus({ preventScroll: true })
+        return
+      }
+      if (e.key !== 'Tab') return
+      const items = [
+        ...document.querySelectorAll<HTMLElement>('header a[href], header button'),
+      ].filter((el) => el.getClientRects().length > 0)
+      const first = items[0]
+      const last = items.at(-1)
+      if (!first || !last) return
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
       }
     }
     const outside = (e: Event) => {
@@ -37,6 +58,10 @@ export function Navigation() {
     document.addEventListener('pointerdown', outside)
     window.addEventListener('keydown', close)
     return () => {
+      root.classList.remove('menu-open')
+      page?.removeAttribute('inert')
+      document.body.style.top = ''
+      window.scrollTo(0, y)
       window.removeEventListener('keydown', close)
       document.removeEventListener('pointerdown', outside)
       document.removeEventListener('focusin', outside)
@@ -46,7 +71,19 @@ export function Navigation() {
     <header
       className={(scroll ? 'scrolled ' : '') + (open ? 'open' : '')}
       onClick={(e) => {
-        if ((e.target as Element).closest('a')) setOpen(false)
+        const link = (e.target as Element).closest<HTMLAnchorElement>('a')
+        if (!link || !open) return
+        const href = link.getAttribute('href') || ''
+        if (!href.startsWith('#')) {
+          setOpen(false)
+          return
+        }
+        e.preventDefault()
+        setOpen(false)
+        requestAnimationFrame(() => {
+          history.pushState(null, '', href)
+          document.getElementById(href.slice(1))?.scrollIntoView()
+        })
       }}
     >
       <Brand />

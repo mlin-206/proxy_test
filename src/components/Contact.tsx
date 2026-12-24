@@ -5,6 +5,7 @@ import './contact.css'
 
 function Fold({ still }: { still: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const box = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(false)
   useEffect(() => {
     if (still) return
@@ -18,14 +19,14 @@ function Fold({ still }: { still: boolean }) {
         import('../scene/fold')
           .then(({ mountFold }) => {
             if (cancelled) return
-            dispose = mountFold(canvas, still)
+            dispose = mountFold(canvas, still, () => setActive(false))
             setActive(!!dispose)
           })
           .catch(() => setActive(false))
       },
       { rootMargin: '160px 0px', threshold: 0.08 },
     )
-    observer.observe(canvas)
+    observer.observe(box.current!)
     return () => {
       cancelled = true
       observer.disconnect()
@@ -33,7 +34,7 @@ function Fold({ still }: { still: boolean }) {
     }
   }, [still])
   return (
-    <div className={'fold' + (active ? ' active' : '')} aria-hidden="true">
+    <div ref={box} className={'fold' + (active ? ' active' : '')} aria-hidden="true">
       {(still || !active) && <img src="/fold.webp" alt="" loading="lazy" />}
       {!still && <canvas ref={ref} />}
     </div>
