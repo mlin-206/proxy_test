@@ -1,7 +1,44 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, useEffect, type FormEvent } from 'react'
 import { ArrowRight, MapPin, Mail, Instagram, Linkedin, Phone } from 'lucide-react'
 import { site, mailto } from '../content'
 import './contact.css'
+
+function Fold({ still }: { still: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  const [active, setActive] = useState(false)
+  useEffect(() => {
+    if (still) return
+    const canvas = ref.current!
+    let cancelled = false
+    let dispose: (() => void) | undefined
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        observer.disconnect()
+        import('../scene/fold')
+          .then(({ mountFold }) => {
+            if (cancelled) return
+            dispose = mountFold(canvas, still)
+            setActive(!!dispose)
+          })
+          .catch(() => setActive(false))
+      },
+      { rootMargin: '160px 0px', threshold: 0.08 },
+    )
+    observer.observe(canvas)
+    return () => {
+      cancelled = true
+      observer.disconnect()
+      dispose?.()
+    }
+  }, [still])
+  return (
+    <div className={'fold' + (active ? ' active' : '')} aria-hidden="true">
+      {(still || !active) && <img src="/fold.webp" alt="" loading="lazy" />}
+      {!still && <canvas ref={ref} />}
+    </div>
+  )
+}
 
 function MessageForm() {
   const [prepared, setPrepared] = useState(false)
@@ -9,8 +46,7 @@ function MessageForm() {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
     const message = [data.get('message'), '', data.get('name'), data.get('email')].join('\r\n')
-    window.location.href =
-      mailto(String(data.get('subject'))) + '&body=' + encodeURIComponent(message)
+    window.location.href = mailto(String(data.get('subject'))) + '&body=' + encodeURIComponent(message)
     setPrepared(true)
   }
   return (
@@ -58,11 +94,25 @@ function MessageForm() {
   )
 }
 
-export function Contact() {
+export function Contact({ still }: { still: boolean }) {
   const { contact } = site
   return (
     <section id="contact" className="block reveal">
-      <h2>Contact us</h2>
+      <div className="contact-intro">
+        <Fold still={still} />
+        <div>
+          <span className="micro">Get in touch</span>
+          <h2>
+            Contact
+            <br /> Us
+          </h2>
+          <p>
+            Have a question, an idea,
+            <br /> or just want to say hi?
+          </p>
+          <p>We’d love to hear from you.</p>
+        </div>
+      </div>
       <div className="contact-grid">
         <aside>
           <a href={'mailto:' + contact.email}>
@@ -83,9 +133,7 @@ export function Contact() {
             <Instagram />
             <span>
               <strong>Follow Us</strong>
-              {contact.instagram
-                .replace(/^https?:\/\/(www\.)?instagram.com\//, '@')
-                .replace(/\/$/, '')}
+              {contact.instagram.replace(/^https?:\/\/(www\.)?instagram.com\//, '@').replace(/\/$/, '')}
             </span>
           </a>
           <div className="coordinators">
@@ -105,6 +153,12 @@ export function Contact() {
           </div>
         </aside>
         <MessageForm />
+      </div>
+      <div className="contact-end micro">
+        <i />
+        Let’s build
+        <br />
+        something together
       </div>
     </section>
   )

@@ -1,9 +1,0 @@
-PROXY CSE 3.0
-
-The animated explorer uses Cesium Man, © 2017 Cesium.
-Licensed under Creative Commons Attribution 4.0 International.
-https://creativecommons.org/licenses/by/4.0/
-https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CesiumMan
-
-The site modifies the mesh proportions and silhouette material at runtime.
-The unused source texture, which contains a Cesium logo © 2015 Cesium, is omitted from the site model.

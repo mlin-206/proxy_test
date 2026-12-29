@@ -3,6 +3,7 @@ export type FestivalEvent = {
   category: string
   art: 'fold' | 'orbit' | 'wave' | 'grid' | 'knot' | 'pulse'
   description: string
+  details?: [string, string][]
   registrationUrl?: string
 }
 
@@ -14,7 +15,7 @@ interface Content {
   intro: string
   stats: [string, string][]
   events: FestivalEvent[]
-  gallery: { src: string; caption: string; preview?: string; thumbnail?: string }[]
+  gallery: { src: string; caption: string }[]
   preEvents: FestivalEvent[]
   preEventMessage: string
   sponsorHeading: string

@@ -1,16 +1,176 @@
-.atmosphere,
-.atmosphere canvas {
+.atmosphere {
   position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #041719;
+}
+.atmosphere:before {
+  position: absolute;
+  content: '';
+  inset: 0;
+  background: url(/nebula.webp) center/cover;
+  opacity: 0.38;
+}
+.atmosphere canvas {
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none;
-}
-.atmosphere {
-  background: radial-gradient(ellipse at 85% 40%, #0b3439, transparent 62%), #031013;
+  background:
+    radial-gradient(
+      ellipse 62% 73% at var(--light-x, 85%) var(--light-y, 30%),
+      #0d61614f,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 38% 67% at calc(100% - var(--light-x, 85%)) calc(100% - var(--light-y, 30%)),
+      #df5d1b29,
+      transparent
+    );
 }
 main {
   position: relative;
+}
+.hero {
+  mask-image: linear-gradient(black 81%, #000e 91%, transparent);
+}
+footer button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-transform: inherit;
+  padding: 12px 0;
+}
+footer button:hover {
+  color: var(--accent);
+}
+@media (max-width: 640px) {
+  footer .micro {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+  footer button {
+    order: 3;
+  }
+}
+
+/* Nested Penrose beams */
+.impossible {
+  perspective: 1200px;
+}
+.impossible svg {
+  width: 95%;
+  overflow: visible;
+  transition: transform 1.25s var(--ease);
+}
+.impossible[aria-pressed='true'] svg {
+  transform: rotateY(180deg) rotateZ(120deg);
+}
+.impossible .micro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.impossible:hover .micro,
+.impossible[aria-pressed='true'] .micro {
+  color: var(--accent);
+}
+.beam-glint {
+  stroke-dasharray: 50 790;
+}
+.entered .beam {
+  animation: interlock 1.6s var(--ease) backwards;
+}
+.entered .beam-glint {
+  animation: glint 4s linear infinite;
+}
+.entered .inset-loop {
+  animation: recurse 10s cubic-bezier(0.78, 0, 0.22, 1) infinite;
+}
+@keyframes interlock {
+  from {
+    opacity: 0;
+    transform: translate(-70px, -130px) rotate(78deg);
+  }
+}
+@keyframes glint {
+  to {
+    stroke-dashoffset: -840;
+  }
+}
+@keyframes recurse {
+  0%,
+  24% {
+    rotate: 0deg;
+  }
+  75%,
+  100% {
+    rotate: 120deg;
+  }
+}
+.impossible .micro {
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey {
+    height: 200svh;
+    margin-bottom: -12svh;
+    min-height: calc(620px + 43svh);
+  }
+  .hero {
+    position: sticky;
+    top: 0;
+    --travel: 0;
+    --opacity: 1;
+    opacity: var(--opacity);
+  }
+  .hero-copy {
+    opacity: calc(1 - var(--travel) * 3.4);
+  }
+  .hero h1 .wordmark {
+    overflow: visible;
+  }
+  .hero h1 path {
+    translate: calc(var(--direction, 0) * var(--travel) * 110%)
+      calc(var(--direction, 0) * var(--travel) * -65%);
+    rotate: calc(var(--travel) * var(--direction, 0) * 20deg);
+  }
+  .hero h1 path:nth-child(1) {
+    --direction: -2;
+  }
+  .hero h1 path:nth-child(2) {
+    --direction: -1;
+  }
+  .hero h1 path:nth-child(4) {
+    --direction: 1;
+  }
+  .hero h1 path:nth-child(5) {
+    --direction: 2;
+  }
+  .hero-controls {
+    opacity: calc(1 - var(--travel) * 3.4);
+  }
+  .fold {
+    animation: turn-in 1.25s var(--ease) backwards;
+    animation-play-state: paused;
+  }
+  .entered .fold {
+    animation-play-state: running;
+  }
+  @keyframes turn-in {
+    from {
+      transform: perspective(950px) rotateY(70deg) rotateZ(-92deg) scale(0.45);
+      opacity: 0;
+    }
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) and (prefers-reduced-motion: no-preference) {
+  .journey {
+    min-height: calc(360px + 43svh);
+  }
 }
 .lightbox[open] img {
   animation: frame-in 0.6s var(--ease);
@@ -69,6 +229,18 @@ main {
   }
   .filmstrip.entered > :nth-child(n + 6) {
     animation-delay: 0.42s;
+  }
+  .contact-end i {
+    animation: flip-star 6s cubic-bezier(0.82, 0, 0.23, 1) infinite;
+  }
+  @keyframes flip-star {
+    50% {
+      rotate: 225deg;
+      scale: 0.72;
+    }
+    100% {
+      rotate: 450deg;
+    }
   }
   @keyframes letter-in {
     from {

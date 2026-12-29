@@ -10,36 +10,13 @@ import { Atmosphere } from './components/Atmosphere'
 import './style.css'
 import './motion.css'
 import { Contact } from './components/Contact'
-import { useStaticScenes } from './device'
-import { openingDismissed } from './opening'
 import './orbit.css'
 
 function App() {
-  const [still, setStill] = useState(useStaticScenes)
-  useLayoutEffect(() => {
-    document.documentElement.classList.toggle('static-scenes', still)
-  }, [still])
+  const [still, setStill] = useState(matchMedia('(prefers-reduced-motion: reduce)').matches)
   useLayoutEffect(() => {
     if (location.hash && !window.scrollY) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
-    }
-  }, [])
-  useLayoutEffect(() => {
-    const opening = document.querySelector<HTMLElement>('.opening')
-    const root = document.getElementById('root')
-    if (!opening || !root || opening.classList.contains('dismissed')) return
-    const now = performance.now()
-    const firstPaint = performance.getEntriesByName('first-contentful-paint', 'paint')[0]
-    const remaining = Math.max(0, 2500 - (now - (firstPaint?.startTime ?? now)))
-    root.inert = true
-    const timer = window.setTimeout(() => {
-      opening.classList.add('dismissed')
-      root.inert = false
-      window.dispatchEvent(new Event(openingDismissed))
-    }, remaining)
-    return () => {
-      clearTimeout(timer)
-      root.inert = false
     }
   }, [])
   useEffect(() => {
@@ -57,7 +34,7 @@ function App() {
       .querySelectorAll('.reveal,.partners,.contact-grid,footer,.programme,.filmstrip')
       .forEach((section) => observer.observe(section))
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setStill(useStaticScenes())
+    const update = () => setStill(motion.matches)
     motion.addEventListener('change', update)
     return () => {
       observer.disconnect()
@@ -75,7 +52,7 @@ function App() {
         <Gallery still={still} />
         <PreEvents />
         <Sponsors />
-        <Contact />
+        <Contact still={still} />
         <Closing />
       </main>
     </>

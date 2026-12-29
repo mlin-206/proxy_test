@@ -1,163 +1,221 @@
 import * as T from 'three'
-import { exhibition } from './eventObject'
-import { explorer, release } from './explorer'
-import { hall, spacing } from './hall'
-import { frameClock, renderResolution, visibleFrames } from './renderSettings'
-import { isCompactDevice } from '../device'
-import type { FestivalEvent } from '../content'
+import { hypercube } from './hypercube'
 
-// The landing and the gallery share the same horizon. Receding rails, staircases
-// and reflected light give the visitor scale as they move between exhibits.
-const walkRate = 0.68
-const walkerScale = 0.88
-// The planted foot travels about 0.8 model units per second of the clip.
-const strideSpeed = 0.8 * walkerScale
-
-export function mountPassage(canvas: HTMLCanvasElement, rooms: HTMLElement[], onReady: () => void) {
-  const compact = isCompactDevice()
-  const tick = frameClock(compact)
-  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: !compact })
-  const resolution = renderResolution(renderer, compact, 1.45)
-  renderer.autoClear = false
-  const scene = new T.Scene()
-  const camera = new T.PerspectiveCamera(39, 1, 0.1, 65)
-  const display = exhibition(compact)
-  const models = new Map<string, T.Group>()
-  const architecture = hall()
-  const actor = explorer()
-  const key = new T.DirectionalLight(0xffd6a4, 3)
-  key.position.set(2, 6, 3)
-  const sky = new T.DirectionalLight(0x70ffef, 2)
-  sky.position.set(-3, 3, -4)
-  scene.add(
-    architecture.group,
-    actor.walker,
-    key,
-    sky,
-    new T.AmbientLight(0xffead7, 1.7),
-  )
-  const pointer = new T.Vector2(),
-    target = new T.Vector2()
-  function move(e: PointerEvent) {
-    target.set(e.clientX / innerWidth - 0.5, 0.5 - e.clientY / innerHeight)
+// The same particle lattice wraps into a tunnel, opens into a wave, then
+// twists around the archive and forms a crown around the partners.
+function lattice() {
+  const geometry = new T.BufferGeometry()
+  const rows = 96,
+    columns = 400
+  const seeds = new Float32Array(rows * columns * 3)
+  for (let i = 0; i < rows * columns; i++) {
+    seeds.set([(i % columns) / columns, Math.floor(i / columns) / rows, Math.random()], 3 * i)
   }
-  const observer = new ResizeObserver(resolution.resize)
-  observer.observe(canvas)
-  if (!compact) window.addEventListener('pointermove', move, { passive: true })
-  resolution.resize()
-  let previous = scrollY,
-    speed = 0
-  const walks = new Map<HTMLElement, { position: number; phase: number; weight: number }>()
-  let ready = false
-  const stopFrames = visibleFrames(renderer, rooms, (now, nearby) => {
-    const delta = tick(now)
-    if (!delta || !actor.settled) return
-    resolution.sample(delta)
+  geometry.setAttribute('position', new T.BufferAttribute(seeds, 3))
+  const uniforms = {
+    clock: { value: 0 },
+    travel: { value: 0 },
+    aspect: { value: 1 },
+    mouse: { value: new T.Vector2() },
+    stage: { value: 0 },
+    speed: { value: 0 },
+  }
+  const material = new T.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+    vertexShader: `
+   uniform float clock,travel,aspect,stage,speed;
+   uniform vec2 mouse;
+   varying vec3 tint;
+   void main(){
+     float u=position.x, v=position.y, seed=position.z;
+     float a=u*6.2831853, t=clock*.25;
+     float depth=fract(v-travel*.48-t*.07);
+     float theta=a+depth*2.7+t;
+     float radius=1.24+.11*cos(theta*5.+depth*8.);
+     vec3 tube=vec3(radius*vec2(cos(theta),sin(theta)),5.-depth*22.);
+     tube.xy+=mouse*.7*sin(depth*5.);
+     float x=(u-.5)*6.2*aspect;
+     float f=x*1.4+t+travel*1.5;
+     vec3 wave=vec3(x,.68*sin(f+v*3.)+.36*cos(2.3*f-v*2.)+v*1.3-.65,1.-v*3.);
+     wave.y+=1.1*cos(travel*2.)+.35*mouse.y;
+     float helix=a+t*.26+v*.8;
+     float rad=1.8+.45*cos(a*3.+v*5.+t);
+     vec3 orbit=vec3(cos(helix)*rad*aspect,sin(helix)*rad,v*2.-1.);
+     orbit.z+=sin(a*4.+clock*.3)*.92;
+     vec3 p=mix(wave,orbit,stage);
+     p.xy+=mouse*.24;
+     float opening=smoothstep(.88,1.54,travel);
+     p=mix(tube,p,opening);
+     float dust=step(.94,seed);
+     #ifdef THREADS
+     dust=0.;
+     #endif
+     p+=dust*vec3(fract(seed*135.)-.5,fract(seed*64.)-.5,fract(seed*18.)-.5)*4.;
+     vec4 mv=modelViewMatrix*vec4(p,1.);
+     gl_Position=projectionMatrix*mv;
+     gl_PointSize=clamp((3.+seed*4.+dust*5.+speed*8.)/max(.1,-mv.z),1.,6.);
+     float brightness=mix(.54*smoothstep(.02,.18,depth)*(1.-depth),.12+.09*stage,opening);
+     tint=mix(vec3(.11,.62,.65),vec3(1.,.32,.065),smoothstep(-.6,.65,sin(v*7.+t+travel)));
+     #ifdef THREADS
+     float glint=pow(.5+.5*cos(12.*a+v*9.-clock*2.),14.);
+     tint*=opening*(.10+.21*glint)*(.86+.14*sin(v*32.));
+     #else
+     tint*=brightness*(.68+seed)+dust*.27;
+     #endif
+   }`,
+    fragmentShader: `
+     varying vec3 tint;
+     void main(){gl_FragColor=vec4(tint,1.-smoothstep(.15,.5,length(gl_PointCoord-.5)));}
+   `,
+  })
+  const mesh = new T.Points(geometry, material)
+  mesh.frustumCulled = false
+  // Connect alternate rows with fine luminous threads. Only the particles
+  // scatter out of the surface, keeping the thread paths continuous.
+  const indices: number[] = []
+  for (let row = 0; row < rows; row += 2) {
+    for (let i = row * columns; i < (row + 1) * columns - 1; i++) indices.push(i, i + 1)
+  }
+  const curves = new T.BufferGeometry()
+  curves.setAttribute('position', geometry.getAttribute('position'))
+  curves.setIndex(indices)
+  const threads = new T.LineSegments(
+    curves,
+    new T.ShaderMaterial({
+      uniforms,
+      defines: { THREADS: 1 },
+      vertexShader: material.vertexShader,
+      fragmentShader: 'varying vec3 tint; void main(){gl_FragColor=vec4(tint,1.);}',
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    }),
+  )
+  threads.frustumCulled = false
+  return { mesh, threads, uniforms }
+}
+
+export function mountPassage(canvas: HTMLCanvasElement) {
+  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
+  const scene = new T.Scene()
+  const camera = new T.PerspectiveCamera(50, 1, 0.08, 65)
+  camera.position.z = 5
+  const { mesh, threads, uniforms } = lattice()
+  const control = document.querySelector<HTMLButtonElement>('.hyper-control')!
+  const cube = hypercube(control)
+  const key = new T.DirectionalLight(0xfff4df, 3.4)
+  key.position.set(4, 7, 3)
+  const rim = new T.DirectionalLight(0x61d9fa, 3)
+  rim.position.set(-3, 1, -2)
+  scene.add(mesh, threads, cube.group, key, rim, new T.AmbientLight(0xffffff, 1.2))
+  const gates = new T.InstancedMesh(
+    new T.BoxGeometry(1, 1, 1),
+    new T.MeshBasicMaterial({ transparent: true, blending: T.AdditiveBlending, depthWrite: false }),
+    48 * 4,
+  )
+  gates.frustumCulled = false
+  scene.add(gates)
+  const obj = new T.Object3D(),
+    color = new T.Color()
+  const pointer = new T.Vector2()
+  const stops = [...document.querySelectorAll<HTMLElement>('#glimpses,#sponsors,.closing')]
+  const move = (e: PointerEvent) =>
+    pointer.set(e.clientX / innerWidth - 0.5, 0.5 - e.clientY / innerHeight)
+  const resize = () => {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.35, Math.sqrt(1700000 / (w * h))))
+    renderer.setSize(w, h, false)
+    camera.aspect = uniforms.aspect.value = w / h
+    camera.updateProjectionMatrix()
+  }
+  const observer = new ResizeObserver(resize)
+  observer.observe(canvas)
+  window.addEventListener('pointermove', move)
+  resize()
+  let last = 0,
+    previous = 0
+  renderer.setAnimationLoop((now) => {
+    const h = canvas.clientHeight,
+      w = canvas.clientWidth
+    const travel = scrollY / h
+    if (document.hidden || travel < 0.12 || now - last < 22) return
+    threads.visible = travel > 0.88
+    last = now
     const time = now * 0.001
-    pointer.lerp(target, 1 - Math.exp(-4 * delta))
-    speed = T.MathUtils.damp(speed, Math.min(1, Math.abs(scrollY - previous) / (delta * 400)), 7, delta)
-    previous = scrollY
-    const masks: string[] = []
-    renderer.clear()
-    for (const room of rooms) {
-      if (!nearby.has(room)) continue
-      const rect = room.getBoundingClientRect()
-      const mode = room.dataset.scene!
-      const gate = mode === 'gate'
-      const x = rect.left + rect.width * 0.5
-      const y = rect.top + rect.height * 0.47
-      const { width, height } = rect
-      if (rect.top > h * 1.04 || y + height * 0.75 < 0 || width < 1 || height < 1) continue
-      const halfWidth = width * (gate ? 0.74 : 0.69),
-        halfHeight = height * 0.675
-      masks.push(
-        `radial-gradient(ellipse ${halfWidth}px ${halfHeight}px at ${x}px ${y}px, black 40%,transparent 100%)`,
+    uniforms.mouse.value.lerp(pointer, 0.09)
+    uniforms.clock.value = time
+    uniforms.travel.value = travel
+    uniforms.speed.value +=
+      (Math.min(1, Math.abs(previous - travel) * 14) - uniforms.speed.value) * 0.15
+    previous = travel
+    let stage = 0
+    for (const el of stops) {
+      const rect = el.getBoundingClientRect()
+      stage = Math.max(
+        stage,
+        1 - T.MathUtils.smoothstep(Math.abs(rect.top + rect.height / 2 - h * 0.5) / h, 0.08, 0.91),
       )
-      renderer.setViewport(x - halfWidth, h - y - halfHeight, 2 * halfWidth, 2 * halfHeight)
-      camera.aspect = halfWidth / halfHeight
-      camera.fov =
-        (2 * Math.atan(Math.max(1, (height / width) * 0.94) * 0.385 * 1.35) * 180) / Math.PI
-      camera.updateProjectionMatrix()
-      const desired = Number(room.dataset.position || 0)
-      const exhibit = !gate
-      let offset = desired
-      let walkPhase = 0
-      let walkWeight = 0
-      if (exhibit) {
-        const walk = walks.get(room) ?? { position: desired, phase: 0, weight: 0 }
-        const distance = desired - walk.position
-        const travel = Math.abs(distance) < 0.001
-          ? distance
-          : T.MathUtils.clamp(distance * (1 - Math.exp(-5 * delta)), -delta, delta)
-        walk.position += travel
-        const pace = Math.min(1, Math.abs(travel) / (delta * 0.12))
-        walk.phase += delta * walkRate * pace
-        walk.weight = T.MathUtils.damp(walk.weight, pace, 12, delta)
-        if (walk.weight < 0.005 && pace === 0) walk.weight = 0
-        walks.set(room, walk)
-        offset = walk.position
-        walkPhase = walk.phase
-        walkWeight = walk.weight
-      }
-      const depth = (h / 2 - y) / h
-
-      camera.position.set(
-        pointer.x * 0.86 + Math.sin(offset * Math.PI * 2) * 0.22,
-        0.4 + pointer.y * 0.41 + depth * 1.5,
-        10,
-      )
-      camera.lookAt(0, -0.14, 0)
-      architecture.update(mode, offset, walkPhase * strideSpeed)
-      models.forEach((model) => (model.visible = false))
-      if (exhibit) {
-        const art = room.dataset.art?.split(',') || []
-        for (
-          let i = Math.max(0, Math.floor(offset) - 1);
-          i <= Math.min(art.length - 1, Math.ceil(offset) + 1);
-          i++
-        ) {
-          const id = i + art[i]
-          let object = models.get(id)
-          if (!object) {
-            object = display.build(art[i] as FestivalEvent['art'])
-            models.set(id, object)
-            scene.add(object)
-          }
-          object.visible = true
-          object.position.set((i - offset) * spacing, 0.95 + Math.sin(time + i) * 0.11, -0.3)
-          object.rotation.set(0.36 + pointer.y * 0.35, time * 0.21 + i * 0.63 + pointer.x * 0.58, 0)
-          object.scale.setScalar(1.18)
+    }
+    uniforms.stage.value = stage
+    const enter = T.MathUtils.smoothstep(travel, 0.78, 1.54)
+    gates.visible = enter < 1
+    if (gates.visible) {
+      gates.material.opacity = (1 - enter) * 0.93
+      for (let i = 0; i < 48; i++) {
+        const z = T.MathUtils.euclideanModulo(i * 0.53 - travel * 12 - time * 0.32, 25.44)
+        const angle = i * 0.132 + time * 0.19 + travel * 0.94
+        const radius = 1.54 + enter * 4 + 0.12 * Math.cos(i * 0.54 + time)
+        color
+          .setHex(i % 5 === 0 ? 0xff7024 : 0x62b9b3)
+          .multiplyScalar(Math.exp(-z * 0.134) * (i % 5 === 0 ? 2.4 : 0.6))
+        for (let side = 0; side < 4; side++) {
+          const a = angle + (side * Math.PI) / 2
+          obj.rotation.z = a
+          obj.scale.set(i % 5 === 0 ? 0.028 : 0.009, 2 * radius, 0.016)
+          obj.position.set(radius * Math.cos(a), radius * Math.sin(a), 5 - z)
+          obj.updateMatrix()
+          gates.setMatrixAt(i * 4 + side, obj.matrix)
+          gates.setColorAt(i * 4 + side, color)
         }
       }
-      const walker = actor.walker
-      walker.scale.setScalar(walkerScale)
-      walker.position.set(exhibit ? -1.05 : 0, -1.49, 1.38)
-      walker.rotation.y = exhibit ? -Math.PI / 2 : 0
-      actor.animate(exhibit ? walkPhase : Math.abs(depth) * 4, exhibit ? walkWeight : speed)
-      renderer.clearDepth()
-      renderer.render(scene, camera)
+      gates.instanceMatrix.needsUpdate = true
+      gates.instanceColor!.needsUpdate = true
+      gates.position.x = uniforms.mouse.value.x * 0.55
+      gates.position.y = uniforms.mouse.value.y * 0.55
     }
-    const mask = masks.join(',') || 'none'
-    if (canvas.style.maskImage !== mask) canvas.style.maskImage = mask
-    if (masks.length > 0 && !ready) {
-      ready = true
-      onReady()
+    const rect = control.getBoundingClientRect()
+    const dock = T.MathUtils.smoothstep(travel, 0.96, 1.72)
+    cube.group.visible = travel > 0.35 && rect.bottom > 0
+    if (cube.group.visible) {
+      const unit = (2 * 5 * Math.tan((camera.fov * Math.PI) / 360)) / h
+      cube.group.position.set(
+        (rect.left + rect.width / 2 - w / 2) * unit * dock,
+        (h / 2 - rect.top - rect.height * 0.46) * unit * dock,
+        0,
+      )
+      const target = Math.min(rect.width, rect.height) * unit * 0.216
+      const scale =
+        T.MathUtils.lerp(0.69 * Math.min(1, w / h), target, dock) *
+        T.MathUtils.smoothstep(travel, 0.35, 0.94)
+      cube.group.scale.setScalar(scale)
+      cube.update(time, travel, uniforms.mouse.value)
     }
-  }, () => {
-    renderer.clear()
-    canvas.style.maskImage = 'none'
-    previous = scrollY
-    speed = 0
+    renderer.render(scene, camera)
   })
   return () => {
-    stopFrames()
-    observer.disconnect()
     window.removeEventListener('pointermove', move)
-    actor.dispose()
-    display.dispose()
-    release(scene)
+    observer.disconnect()
+    renderer.setAnimationLoop(null)
+    cube.dispose()
+    gates.dispose()
+    for (const object of [mesh, threads, gates]) {
+      object.geometry.dispose()
+      object.material.dispose()
+    }
     renderer.dispose()
   }
 }

@@ -1,178 +1,121 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
-import {
-  CalendarDays,
-  MapPin,
-  ArrowDown,
-  ArrowUpRight,
-} from "lucide-react";
-import { Wordmark } from "./Identity";
-import { site } from "../content";
-import { afterOpening } from "../opening";
+import { useEffect, useRef, useState } from 'react'
+import { CalendarDays, MapPin, ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { Wordmark } from './Identity'
+import { site } from '../content'
+
+function Portal({ index, still }: { index: number; still: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [failed, setFailed] = useState(false)
+  const mode = useRef(index)
+  useEffect(() => {
+    mode.current = index
+  }, [index])
+  useEffect(() => {
+    if (still || failed) return
+    let cancelled = false
+    let dispose: (() => void) | undefined
+    const el = canvas.current!
+    const lost = () => setFailed(true)
+    el.addEventListener('webglcontextlost', lost)
+    import('../scene/sculpture')
+      .then(({ mountScene }) => {
+        if (!cancelled && canvas.current) dispose = mountScene(canvas.current, mode)
+      })
+      .catch(lost)
+    return () => {
+      cancelled = true
+      el.removeEventListener('webglcontextlost', lost)
+      dispose?.()
+    }
+  }, [still, failed])
+  return (
+    <div className="sky" aria-hidden="true">
+      <div className="terrain" />
+      {(still || failed) && (
+        <div className="eclipse" style={{ backgroundImage: 'url(/eclipse-' + index + '.webp)' }} />
+      )}
+      {!still && !failed && <canvas ref={canvas} />}
+    </div>
+  )
+}
 
 export function Hero({ still }: { still: boolean }) {
-  const hero = useRef<HTMLElement>(null);
-  const ride = useRef(0);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const journey = useRef({ progress: 0 });
+  const [index, setIndex] = useState(0)
+  const hero = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (still) return;
-    const el = hero.current!;
-    const surface = canvas.current!;
-    const about = document.getElementById("about")!;
-    const frame = el.parentElement!;
-    frame.classList.remove("flat");
-    let stopped = false;
-    let dispose: (() => void) | undefined;
-    function fallback() {
-      if (stopped) return;
-      el.classList.remove("ready");
-      frame.classList.add("flat");
-      dispose?.();
-      dispose = undefined;
-    }
-    surface.addEventListener("webglcontextlost", fallback);
-    const nearHero = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      nearHero.disconnect();
-      // Fetch code during the opening and create the context after it clears.
-      Promise.all([import("../scene/crossing"), afterOpening()])
-        .then(([{ crossing }]) => {
-          if (!stopped)
-            dispose = crossing(surface, about, journey.current, () => {
-              el.classList.add("ready");
-            });
-        })
-        .catch(fallback);
-    }, { rootMargin: "160px" });
-    nearHero.observe(el);
-    nearHero.observe(about);
-
-    function interrupt() {
-      cancelAnimationFrame(ride.current);
-    }
-    const inputs = ["wheel", "touchstart", "keydown", "pointerdown"];
-    inputs.forEach((type) =>
-      window.addEventListener(type, interrupt, { passive: true }),
-    );
-    let renderedProgress = -1;
-    let start = 0;
-    let distance = 1;
-    let pinned = false;
+    if (still) return
+    const el = hero.current!
+    const style = el.style
+    let travel = 0
+    let target = 0
+    let frame = 0
     function update() {
-      const p = Math.min(1, Math.max(0, (scrollY - start) / distance));
-      const inert = p > 0.2 && pinned;
-      if (el.inert !== inert) el.inert = inert;
-      if (renderedProgress === p) return;
-      renderedProgress = p;
-      journey.current.progress = p;
-      el.style.setProperty("--travel", String(p));
-      el.style.setProperty("--push", String(Math.min(1, p * 2.75)));
+      target = Math.max(0, Math.min(window.scrollY / el.offsetHeight, 1))
+      if (!frame) frame = requestAnimationFrame(draw)
     }
-    function measure() {
-      const top = frame.getBoundingClientRect().top;
-      start = scrollY + top;
-      distance = Math.max(1, about.getBoundingClientRect().top - top - 76);
-      pinned = frame.offsetHeight > el.offsetHeight;
-      update();
+    function draw() {
+      travel += (target - travel) * 0.2
+      if (Math.abs(target - travel) < 0.001) travel = target
+      style.setProperty('--travel', String(travel))
+      const opacity = Math.max(0, 1 - travel * 3.4)
+      style.setProperty('--opacity', String(Math.min(1, Math.max(0, 1.42 - travel * 2.5))))
+      if (el.inert !== opacity < 0.02) el.inert = opacity < 0.02
+      if (travel !== target) frame = requestAnimationFrame(draw)
+      else frame = 0
     }
-    const observer = new ResizeObserver(measure);
-    observer.observe(frame);
-    observer.observe(about);
-    measure();
-    window.addEventListener("scroll", update, { passive: true });
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
     return () => {
-      interrupt();
-      inputs.forEach((type) => window.removeEventListener(type, interrupt));
-      stopped = true;
-      nearHero.disconnect();
-      observer.disconnect();
-      surface.removeEventListener("webglcontextlost", fallback);
-      window.removeEventListener("scroll", update);
-      el.removeAttribute("style");
-      el.inert = false;
-      el.classList.remove("ready");
-      dispose?.();
-    };
-  }, [still]);
-  function enter(event: MouseEvent<HTMLAnchorElement>) {
-    const about = document.getElementById("about");
-    if (
-      !about ||
-      still ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      hero.current?.parentElement?.classList.contains("flat")
-    )
-      return;
-    event.preventDefault();
-    const start = scrollY;
-    const distance = about.getBoundingClientRect().top - 76;
-    const now = performance.now();
-    const duration = Math.max(1400, 7600 * (1 - journey.current.progress));
-    function advance(time: number) {
-      const t = Math.min(1, Math.max(0, (time - now) / duration));
-      const ramp = 0.16;
-      const eased = t < ramp
-        ? (t * t) / (2 * ramp)
-        : t > 1 - ramp
-          ? 1 - ramp - ((1 - t) * (1 - t)) / (2 * ramp)
-          : t - ramp / 2;
-      window.scrollTo({
-        top: start + distance * eased / (1 - ramp),
-        behavior: "instant",
-      });
-      if (t < 1) ride.current = requestAnimationFrame(advance);
-      else {
-        history.pushState(null, "", "#about");
-        about?.focus({ preventScroll: true });
-      }
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      cancelAnimationFrame(frame)
+      el.removeAttribute('style')
+      el.inert = false
     }
-    ride.current = requestAnimationFrame(advance);
-  }
-
+  }, [still])
   return (
-    <>
-      {!still && <canvas className="crossing" ref={canvas} aria-hidden="true" />}
-      <div id="home" className={still ? "journey flat" : "journey"}>
-        <section ref={hero} className="hero" aria-label="PROXY CSE">
-          <div className="vista" aria-hidden="true">
-            <div className="threshold-backdrop" />
+    <div id="home" className="journey">
+      <section ref={hero} className="hero">
+        <Portal index={index} still={still} />
+        <div className="hero-copy">
+          <h1 aria-label={'PROXY ' + site.edition}>
+            <Wordmark />
+            <sup>{site.edition}</sup>
+          </h1>
+          <div className="festival-meta">
+            <CalendarDays />
+            {site.date}
+            <i />
+            <MapPin />
+            {site.location}
           </div>
-          <a
-            href="#about"
-            className="enter"
-            onClick={enter}
-            aria-label="Enter the portal"
-          >
-            <span className="micro">
-              Enter <ArrowDown size={14} />
-            </span>
+          <a className="button primary" href="#events">
+            Explore Events <ArrowUpRight size={20} strokeWidth={2.2} />
           </a>
-          <div className="hero-copy">
-            <h1 aria-label={"PROXY " + site.edition}>
-              <Wordmark />
-              <sup>{site.edition}</sup>
-            </h1>
-            <div className="festival-meta">
-              <CalendarDays />
-              {site.date}
-              <i />
-              <MapPin />
-              {site.location}
-            </div>
-            <a className="button primary" href="#events">
-              Explore Events <ArrowUpRight size={21} />
-            </a>
+        </div>
+        <div className="hero-controls">
+          <a href="#about" className="scroll-link">
+            Scroll to explore <ArrowDown size={16} />
+          </a>
+          <div className="switcher" role="group" aria-label="Change portal geometry">
+            <button
+              className="circle"
+              aria-label="Previous portal"
+              onClick={() => setIndex((index + 2) % 3)}
+            >
+              <ArrowLeft />
+            </button>
+            <button
+              className="circle"
+              aria-label="Next portal"
+              onClick={() => setIndex((index + 1) % 3)}
+            >
+              <ArrowRight />
+            </button>
           </div>
-          <div className="hero-controls micro">
-            <a href="#about" className="scroll-link" onClick={enter}>
-              <ArrowDown size={18} /> Scroll to explore
-            </a>
-          </div>
-        </section>
-      </div>
-    </>
-  );
+        </div>
+      </section>
+    </div>
+  )
 }

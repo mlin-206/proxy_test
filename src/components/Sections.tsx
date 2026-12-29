@@ -6,15 +6,17 @@ import { Wordmark } from './Identity'
 
 export function About({ still }: { still: boolean }) {
   return (
-    <section id="about" tabIndex={-1} className="block reveal">
+    <section id="about" className="block reveal">
       <div className="split">
-        <Perspective still={still} />
-        <div className="about-copy">
-          <span className="micro label">The fourth dimension</span>
+        <div>
+          <span className="micro label">
+            {site.location} · {site.date}
+          </span>
           <Heading>About PROXY</Heading>
           <p>{site.about}</p>
           <p>{site.intro}</p>
         </div>
+        <Perspective still={still} />
       </div>
       <dl className="metrics">
         {site.stats.map(([value, label], i) => (
@@ -38,7 +40,7 @@ export function Sponsors() {
       </div>
       <div className="partners">
         {site.sponsors.map(({ name, logo }) => (
-          <img src={logo} key={name} alt={name} loading="lazy" decoding="async" />
+          <img src={logo} key={name} alt={name} loading="lazy" />
         ))}
       </div>
     </section>
@@ -48,14 +50,9 @@ export function Closing() {
   return (
     <div className="closing">
       <footer>
-        <a href="#home" className="return" aria-label="Return through the portal">
-          <Wordmark />
-        </a>
+        <Wordmark />
         <div className="micro">
           <span>© PROXY CSE · {site.location}</span>
-          <a href="/credits.txt" target="_blank" rel="noreferrer">
-            Credits
-          </a>
           <a href="#home">
             Back to top <ArrowUp size={17} />
           </a>
